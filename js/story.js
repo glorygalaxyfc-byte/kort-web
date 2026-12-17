@@ -90,6 +90,29 @@ function removeStoryPhoto() {
   renderStoryCanvas();
 }
 
+function handleStoryLogoUpload(e) {
+  const f = e.target.files?.[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = ev => {
+    const img = new Image();
+    img.onload = () => {
+      app.storyLogo = img;
+      document.getElementById('story-remove-logo-btn')?.classList.remove('hidden');
+      renderStoryCanvas();
+      showToast('Logo komunitas terpasang!');
+    };
+    img.src = ev.target.result;
+  };
+  r.readAsDataURL(f);
+}
+
+function removeStoryLogo() {
+  app.storyLogo = null;
+  document.getElementById('story-remove-logo-btn')?.classList.add('hidden');
+  renderStoryCanvas();
+}
+
 function getStoryCopy() {
   const isHybrid = app.session?.engine_type === 'hybrid';
   const sport = (app.session?.sport_type || 'tennis').toUpperCase();
@@ -141,13 +164,25 @@ function drawStoryBackground(ctx, W, H, acc) {
 
 function drawStoryHeader(ctx, W, acc, word1, word2, tagline) {
   // Left brand mark
-  ctx.textAlign = 'left';
-  ctx.fillStyle = '#fff';
-  ctx.font = '900 44px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText('KORT', 68, 175);
-  ctx.fillStyle = acc.primary;
-  ctx.font = '700 20px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText((app.session?.sport_type || 'TENNIS').toUpperCase(), 68, 206);
+  // Left brand mark (Custom Community Logo OR default KORT text)
+  if (app.storyLogo) {
+    const maxW = 165;
+    const maxH = 145;
+    const scale = Math.min(maxW / app.storyLogo.width, maxH / app.storyLogo.height);
+    const dw = app.storyLogo.width * scale;
+    const dh = app.storyLogo.height * scale;
+    const dx = 62 + (maxW - dw) / 2;
+    const dy = 128 + (maxH - dh) / 2;
+    ctx.drawImage(app.storyLogo, dx, dy, dw, dh);
+  } else {
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#fff';
+    ctx.font = '900 44px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('KORT', 68, 175);
+    ctx.fillStyle = acc.primary;
+    ctx.font = '700 20px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText((app.session?.sport_type || 'TENNIS').toUpperCase(), 68, 206);
+  }
 
   // Vertical divider
   ctx.strokeStyle = 'rgba(255,255,255,0.55)';

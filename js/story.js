@@ -99,15 +99,42 @@ function removeWhiteBgFromImage(img) {
 
   const imgData = ctx.getImageData(0, 0, c.width, c.height);
   const d = imgData.data;
+  const w = c.width;
+  const h = c.height;
 
-  // Threshold putih (makin kecil angkanya, makin agresif ngapus abu-abu terang)
+  // Toleransi warna putih background (235 = putih s/d abu sangat terang)
   const threshold = 235;
+  const isBg = (idx) =>
+    d[idx] >= threshold && d[idx + 1] >= threshold && d[idx + 2] >= threshold;
 
-  for (let i = 0; i < d.length; i += 4) {
-    const r = d[i], g = d[i + 1], b = d[i + 2];
-    if (r >= threshold && g >= threshold && b >= threshold) {
-      d[i + 3] = 0; // jadikan transparan
-    }
+  const visited = new Uint8Array(w * h);
+  const stack = [];
+
+  // Mulai dari seluruh tepi luar gambar (atas, bawah, kiri, kanan)
+  for (let x = 0; x < w; x++) {
+    stack.push(x, 0, x, h - 1);
+  }
+  for (let y = 0; y < h; y++) {
+    stack.push(0, y, w - 1, y);
+  }
+
+  while (stack.length > 0) {
+    const y = stack.pop();
+    const x = stack.pop();
+    if (x < 0 || x >= w || y < 0 || y >= h) continue;
+
+    const p = y * w + x;
+    if (visited[p]) continue;
+    visited[p] = 1;
+
+    const idx = p * 4;
+    if (!isBg(idx)) continue;
+
+    // Jadikan transparan
+    d[idx + 3] = 0;
+
+    // Lanjut ke 4 arah tetangga
+    stack.push(x + 1, y, x - 1, y, x, y + 1, x, y - 1);
   }
 
   ctx.putImageData(imgData, 0, 0);

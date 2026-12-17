@@ -163,57 +163,75 @@ function drawStoryBackground(ctx, W, H, acc) {
 }
 
 function drawStoryHeader(ctx, W, acc, word1, word2, tagline) {
-  // Left brand mark
+  ctx.save();
+
   // Left brand mark (Custom Community Logo OR default KORT text)
+  const logoBoxX = 56;
+  const logoBoxY = 122;
+  const logoBoxW = 166;
+  const logoBoxH = 166;
+
   if (app.storyLogo) {
-    const maxW = 165;
-    const maxH = 145;
+    // Rounded white card behind logo so JPG/PNG both look clean
+    drawRoundedRect(ctx, logoBoxX, logoBoxY, logoBoxW, logoBoxH, 28);
+    ctx.fillStyle = 'rgba(255,255,255,0.96)';
+    ctx.fill();
+
+    const pad = 16;
+    const maxW = logoBoxW - pad * 2;
+    const maxH = logoBoxH - pad * 2;
     const scale = Math.min(maxW / app.storyLogo.width, maxH / app.storyLogo.height);
     const dw = app.storyLogo.width * scale;
     const dh = app.storyLogo.height * scale;
-    const dx = 62 + (maxW - dw) / 2;
-    const dy = 128 + (maxH - dh) / 2;
+    const dx = logoBoxX + (logoBoxW - dw) / 2;
+    const dy = logoBoxY + (logoBoxH - dh) / 2;
     ctx.drawImage(app.storyLogo, dx, dy, dw, dh);
   } else {
     ctx.textAlign = 'left';
     ctx.fillStyle = '#fff';
-    ctx.font = '900 44px "Plus Jakarta Sans", sans-serif';
-    ctx.fillText('KORT', 68, 175);
+    ctx.font = '900 50px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('KORT', 62, 198);
     ctx.fillStyle = acc.primary;
-    ctx.font = '700 20px "Plus Jakarta Sans", sans-serif';
-    ctx.fillText((app.session?.sport_type || 'TENNIS').toUpperCase(), 68, 206);
+    ctx.font = '700 21px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText((app.session?.sport_type || 'TENNIS').toUpperCase(), 64, 232);
   }
 
   // Vertical divider
-  ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+  ctx.strokeStyle = 'rgba(255,255,255,0.45)';
   ctx.lineWidth = 4;
-  ctx.beginPath(); ctx.moveTo(255, 118); ctx.lineTo(255, 290); ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(256, 122);
+  ctx.lineTo(256, 288);
+  ctx.stroke();
 
-  // Main Broadcast Headline
+  // Main Broadcast Headline (LOCKED textAlign left!)
+  ctx.textAlign = 'left';
   ctx.fillStyle = '#fff';
-  ctx.font = 'italic 900 78px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText(word1, 295, 182);
+  ctx.font = 'italic 900 72px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText(word1, 290, 186);
 
-  drawSlantedRect(ctx, 285, 202, 700, 92, 22, 16);
+  drawSlantedRect(ctx, 282, 206, 738, 86, 20, 16);
   ctx.fillStyle = acc.primary;
   ctx.fill();
   ctx.fillStyle = '#061b47';
-  ctx.font = 'italic 900 68px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText(word2, 330, 271);
+  ctx.font = 'italic 900 62px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText(word2, 324, 271);
 
   // Tagline bar
   ctx.textAlign = 'center';
   ctx.fillStyle = acc.primary;
-  ctx.fillRect(150, 344, 100, 4);
-  ctx.fillRect(W - 250, 344, 100, 4);
+  ctx.fillRect(140, 344, 100, 4);
+  ctx.fillRect(W - 240, 344, 100, 4);
   ctx.fillStyle = '#fff';
-  ctx.font = 'italic 800 28px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText(tagline, W / 2, 354);
+  ctx.font = 'italic 800 27px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText(tagline, W / 2, 353);
 
   // Session title subtitle
-  ctx.fillStyle = 'rgba(255,255,255,0.75)';
+  ctx.fillStyle = 'rgba(255,255,255,0.78)';
   ctx.font = '700 22px "Plus Jakarta Sans", sans-serif';
   ctx.fillText((app.session?.title || 'KORT SESSION').toUpperCase().slice(0, 36), W / 2, 396);
+
+  ctx.restore();
 }
 
 function drawFooterStats(ctx, W, acc) {

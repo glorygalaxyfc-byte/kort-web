@@ -4,8 +4,8 @@
 // =========================================================
 
 const STORY_ACCENTS = [
+  { name: "KORT Emerald & Gold", bgTop: "#062418", bgMid: "#0d4a31", bgBot: "#04160f", primary: "#facc15", pillBg: "#072d1e" },
   { name: "Broadcast Blue & Gold", bgTop: "#0a2a6b", bgMid: "#0d47a1", bgBot: "#061b47", primary: "#facc15", pillBg: "#0a2e73" },
-  { name: "Championship Emerald", bgTop: "#062b1c", bgMid: "#0d4d32", bgBot: "#041a11", primary: "#facc15", pillBg: "#083823" },
   { name: "Clay Terracotta", bgTop: "#4a1c10", bgMid: "#7c2d12", bgBot: "#2c0f08", primary: "#fde047", pillBg: "#5c210e" }
 ];
 
@@ -500,7 +500,7 @@ function renderStoryCanvas() {
         ctx.fillText(`${p.totalPts}`, cols.pts, ry + 61);
 
         drawSlantedRect(ctx, cols.wr - 46, ry + 8, 92, 82, 10, 16);
-        ctx.fillStyle = '#0d3b8c'; ctx.fill();
+        ctx.fillStyle = acc.bgMid; ctx.fill();
         ctx.fillStyle = '#fff'; ctx.font = 'italic 800 24px "Plus Jakarta Sans", sans-serif';
         ctx.fillText(`${p.winRate.toFixed(1)}%`, cols.wr, ry + 57);
       });
@@ -543,7 +543,7 @@ function renderStoryCanvas() {
         ctx.fillText(`${p.totalPts}`, cols.pts, ry + 61);
 
         drawSlantedRect(ctx, cols.wr - 46, ry + 8, 92, 82, 10, 16);
-        ctx.fillStyle = '#0d3b8c'; ctx.fill();
+        ctx.fillStyle = acc.bgMid; ctx.fill();
         ctx.fillStyle = '#fff'; ctx.font = 'italic 800 20px "Plus Jakarta Sans", sans-serif';
         ctx.fillText(`${p.winRate.toFixed(1)}%`, cols.wr, ry + 57);
       });

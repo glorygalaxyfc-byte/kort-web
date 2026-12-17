@@ -5,9 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>KORT — Community Sports Ecosystem</title>
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="KORT" />
-  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#071c15" />
 
   <script src="https://cdn.tailwindcss.com"></script>
@@ -24,20 +21,8 @@
             serif: ['"Cormorant Garamond"', 'serif'],
           },
           colors: {
-            club: {
-              950: '#071c15',
-              900: '#0d2e23',
-              800: '#134232',
-              100: '#e6f0ec',
-              50: '#f4f8f6',
-            },
-            champagne: {
-              500: '#c5a059',
-              400: '#d6b676',
-              300: '#e5ce9e',
-              100: '#f9f3e6',
-              50: '#fcf9f2',
-            }
+            club: { 950: '#071c15', 900: '#0d2e23', 800: '#134232', 100: '#e6f0ec', 50: '#f4f8f6' },
+            champagne: { 500: '#c5a059', 400: '#d6b676', 300: '#e5ce9e', 100: '#f9f3e6', 50: '#fcf9f2' }
           }
         }
       }
@@ -53,8 +38,6 @@
         linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px);
       background-size: 100% 100%, 40px 40px, 40px 40px;
     }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     @media screen and (max-width: 768px) { input, select { font-size: 16px !important; } }
     .safe-bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
   </style>
@@ -69,330 +52,162 @@
     </div>
   </div>
 
-  <!-- MODAL: UNLOCK / RECLAIM HOST -->
+  <!-- MODAL: HOST TOKEN -->
   <div id="host-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-club-950/80 backdrop-blur-xs p-4">
     <div class="bg-white rounded-3xl max-w-xs w-full p-6 shadow-2xl border border-champagne-300 space-y-4">
       <div class="text-center space-y-1">
         <span class="text-[10px] font-extrabold uppercase tracking-[0.2em] text-champagne-500">Host Verification</span>
         <h3 class="font-serif text-2xl font-bold text-club-950">Enter Host Token</h3>
-        <p class="text-xs text-slate-500">Masukkan 6-digit Host Token untuk membuka akses edit skor &amp; jadwal.</p>
+        <p class="text-xs text-slate-500">Masukkan 6-digit Host Token untuk edit skor &amp; jadwal.</p>
       </div>
-      <input type="text" id="host-token-input" maxlength="6" placeholder="XXXXXX"
-        onkeydown="if(event.key==='Enter') verifyHostToken()"
-        class="w-full px-4 py-3.5 rounded-xl border border-slate-300 text-center font-mono text-xl font-extrabold uppercase tracking-[0.3em] text-club-950 focus:outline-none focus:ring-2 focus:ring-club-900" />
+      <input type="text" id="host-token-input" maxlength="6" placeholder="XXXXXX" onkeydown="if(event.key==='Enter') verifyHostToken()" class="w-full px-4 py-3.5 rounded-xl border border-slate-300 text-center font-mono text-xl font-extrabold uppercase tracking-[0.3em] text-club-950" />
       <div class="grid grid-cols-2 gap-2">
-        <button onclick="closeHostModal()" class="py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer">Batal</button>
-        <button onclick="verifyHostToken()" class="py-3 rounded-xl bg-club-950 hover:bg-club-800 text-champagne-300 text-xs font-extrabold cursor-pointer">Unlock</button>
+        <button onclick="closeHostModal()" class="py-3 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer">Batal</button>
+        <button onclick="verifyHostToken()" class="py-3 rounded-xl bg-club-950 text-champagne-300 text-xs font-extrabold cursor-pointer">Unlock</button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL: 9:16 BROADCAST STORY STUDIO -->
+  <!-- MODAL: 9:16 STORY STUDIO -->
   <div id="story-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-club-950/85 backdrop-blur-sm p-3 sm:p-5 overflow-y-auto">
     <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-champagne-300/60 overflow-hidden my-auto">
       <div class="px-5 py-4 bg-club-950 text-white flex items-center justify-between border-b border-champagne-500/30">
         <div>
-          <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-champagne-400">9:16 Broadcast Story Studio</span>
+          <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-champagne-400">9:16 Story Studio</span>
           <h3 class="font-serif text-xl font-bold text-white leading-tight">Share Matchday Recap</h3>
         </div>
-        <button onclick="closeStoryModal()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center cursor-pointer">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
+        <button onclick="closeStoryModal()" class="w-9 h-9 rounded-full bg-white/10 text-white flex items-center justify-center cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <div class="p-4 sm:p-5 space-y-4">
         <div class="relative mx-auto w-[235px] sm:w-[255px] aspect-[9/16] rounded-2xl overflow-hidden shadow-xl border border-stone-300 bg-club-950">
           <canvas id="story-canvas" width="1080" height="1920" class="w-full h-full object-cover block"></canvas>
         </div>
         <div class="grid grid-cols-2 gap-2.5">
-          <label class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-club-950 text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer">
-            <i data-lucide="image-plus" class="w-4 h-4 text-club-800"></i>
-            <span id="story-photo-btn-label">Add Court Photo</span>
+          <label class="py-2.5 px-3 rounded-xl bg-slate-100 text-club-950 text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer">
+            <i data-lucide="image-plus" class="w-4 h-4 text-club-800"></i><span>Add Photo</span>
             <input type="file" id="story-photo-input" accept="image/*" onchange="handleStoryPhotoUpload(event)" class="hidden" />
           </label>
-          <button id="story-remove-photo-btn" onclick="removeStoryPhoto()" class="hidden py-2.5 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
-            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i><span>Classic Theme</span>
-          </button>
-          <button onclick="toggleStoryAccent()" class="py-2.5 px-3 rounded-xl bg-champagne-100 hover:bg-champagne-300/60 text-club-950 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
-            <i data-lucide="palette" class="w-3.5 h-3.5 text-club-800"></i><span>Switch Accent</span>
-          </button>
+          <button id="story-remove-photo-btn" onclick="removeStoryPhoto()" class="hidden py-2.5 px-3 rounded-xl bg-rose-50 text-rose-700 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i><span>Reset</span></button>
+          <button onclick="toggleStoryAccent()" class="py-2.5 px-3 rounded-xl bg-champagne-100 text-club-950 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"><i data-lucide="palette" class="w-3.5 h-3.5"></i><span>Accent</span></button>
         </div>
         <div class="grid grid-cols-2 gap-2.5">
-          <button onclick="downloadStoryImage()" class="py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer">
-            <i data-lucide="download" class="w-4 h-4"></i><span>Save PNG</span>
-          </button>
-          <button onclick="shareStoryImage()" class="py-3 px-4 rounded-xl bg-gradient-to-r from-champagne-500 to-champagne-400 text-club-950 text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-md cursor-pointer">
-            <i data-lucide="instagram" class="w-4 h-4"></i><span>Share Story</span>
-          </button>
+          <button onclick="downloadStoryImage()" class="py-3 px-4 rounded-xl bg-slate-900 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer"><i data-lucide="download" class="w-4 h-4"></i><span>Save PNG</span></button>
+          <button onclick="shareStoryImage()" class="py-3 px-4 rounded-xl bg-gradient-to-r from-champagne-500 to-champagne-400 text-club-950 text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer"><i data-lucide="instagram" class="w-4 h-4"></i><span>Share</span></button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- =========================================================
-       VIEW 1: LANDING LOBBY (KORT.MY.ID)
-  ========================================================== -->
+  <!-- VIEW 1: LOBBY -->
   <div id="lobby-view" class="min-h-screen court-bg text-white flex flex-col justify-between p-5 sm:p-8">
     <div class="max-w-4xl w-full mx-auto flex items-center justify-between">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-champagne-400 to-champagne-500 text-club-950 flex items-center justify-center font-serif font-extrabold text-xl shadow-md">K</div>
-        <div>
-          <span class="font-serif text-2xl font-bold tracking-wide text-white leading-none block">KORT</span>
-          <span class="text-[9px] font-bold uppercase tracking-[0.22em] text-champagne-400">kort.my.id</span>
-        </div>
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-champagne-400 to-champagne-500 text-club-950 flex items-center justify-center font-serif font-extrabold text-xl">K</div>
+        <div><span class="font-serif text-2xl font-bold tracking-wide text-white leading-none block">KORT</span><span class="text-[9px] font-bold uppercase tracking-[0.22em] text-champagne-400">kort.my.id</span></div>
       </div>
-      <div class="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-300/90 bg-white/5 px-3 py-1.5 rounded-full border border-white/10">
-        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-        <span id="db-status-text">Supabase Connected</span>
-      </div>
+      <div class="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-300 bg-white/5 px-3 py-1.5 rounded-full border border-white/10"><span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>Supabase Connected</span></div>
     </div>
 
     <div class="max-w-3xl w-full mx-auto my-auto py-8 space-y-6">
       <div class="text-center space-y-2">
         <span class="text-[11px] font-bold uppercase tracking-[0.25em] text-champagne-400">Community Racket Ecosystem</span>
         <h1 class="font-serif text-4xl sm:text-5xl font-bold tracking-tight text-white">One Court. Every Match.</h1>
-        <p class="text-sm text-white/65 max-w-md mx-auto">
-          Hybrid Tennis 6P (Centre Court), Fun Mabar, Sparing Tim &amp; Open Community League dalam satu pintu.
-        </p>
+        <p class="text-sm text-white/65 max-w-md mx-auto">Hybrid Tennis 6P (Centre Court), Mabar Murni (Single/Double), &amp; Open Community League.</p>
       </div>
 
       <div id="lobby-cards" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <button onclick="showLobbyPanel('create')" class="group text-left p-6 rounded-3xl bg-white text-club-950 shadow-xl hover:-translate-y-0.5 transition cursor-pointer flex flex-col justify-between min-h-[180px]">
+        <button onclick="showLobbyPanel('create')" class="text-left p-6 rounded-3xl bg-white text-club-950 shadow-xl hover:-translate-y-0.5 transition cursor-pointer flex flex-col justify-between min-h-[180px]">
           <div class="w-11 h-11 rounded-2xl bg-club-950 text-champagne-400 flex items-center justify-center"><i data-lucide="plus" class="w-5 h-5"></i></div>
-          <div class="pt-5">
-            <span class="text-[10px] font-extrabold uppercase tracking-[0.18em] text-champagne-500">For Host</span>
-            <h2 class="font-serif text-2xl font-bold text-club-950 mt-0.5">Buat Sesi</h2>
-            <p class="text-[11px] text-slate-500 mt-1">Hybrid 6P, Mabar &amp; Sparing Tim.</p>
-          </div>
+          <div class="pt-5"><span class="text-[10px] font-extrabold uppercase tracking-[0.18em] text-champagne-500">For Host</span><h2 class="font-serif text-2xl font-bold">Buat Sesi</h2><p class="text-[11px] text-slate-500 mt-1">Hybrid 6P &amp; Mabar Murni.</p></div>
         </button>
-
-        <button onclick="showLobbyPanel('join')" class="group text-left p-6 rounded-3xl bg-club-900/90 text-white border border-champagne-500/35 shadow-xl hover:bg-club-800/90 hover:-translate-y-0.5 transition cursor-pointer flex flex-col justify-between min-h-[180px]">
+        <button onclick="showLobbyPanel('join')" class="text-left p-6 rounded-3xl bg-club-900/90 text-white border border-champagne-500/35 shadow-xl hover:-translate-y-0.5 transition cursor-pointer flex flex-col justify-between min-h-[180px]">
           <div class="w-11 h-11 rounded-2xl bg-champagne-500 text-club-950 flex items-center justify-center"><i data-lucide="users" class="w-5 h-5"></i></div>
-          <div class="pt-5">
-            <span class="text-[10px] font-extrabold uppercase tracking-[0.18em] text-champagne-300">For Players</span>
-            <h2 class="font-serif text-2xl font-bold text-white mt-0.5">Gabung Room</h2>
-            <p class="text-[11px] text-white/60 mt-1">Masuk pakai kode room atau Host Token.</p>
-          </div>
+          <div class="pt-5"><span class="text-[10px] font-extrabold uppercase tracking-[0.18em] text-champagne-300">For Players</span><h2 class="font-serif text-2xl font-bold">Gabung Room</h2><p class="text-[11px] text-white/60 mt-1">Masuk kode room atau Host Token.</p></div>
         </button>
-
-        <button onclick="showLobbyPanel('league')" class="group text-left p-6 rounded-3xl bg-club-900/90 text-white border border-emerald-400/35 shadow-xl hover:bg-club-800/90 hover:-translate-y-0.5 transition cursor-pointer flex flex-col justify-between min-h-[180px]">
+        <button onclick="showLobbyPanel('league')" class="text-left p-6 rounded-3xl bg-club-900/90 text-white border border-emerald-400/35 shadow-xl hover:-translate-y-0.5 transition cursor-pointer flex flex-col justify-between min-h-[180px]">
           <div class="w-11 h-11 rounded-2xl bg-emerald-400 text-club-950 flex items-center justify-center"><i data-lucide="trophy" class="w-5 h-5"></i></div>
-          <div class="pt-5">
-            <span class="text-[10px] font-extrabold uppercase tracking-[0.18em] text-emerald-300">Seasonal</span>
-            <h2 class="font-serif text-2xl font-bold text-white mt-0.5">Open League</h2>
-            <p class="text-[11px] text-white/60 mt-1">Klasemen gabungan lintas minggu.</p>
-          </div>
+          <div class="pt-5"><span class="text-[10px] font-extrabold uppercase tracking-[0.18em] text-emerald-300">Seasonal</span><h2 class="font-serif text-2xl font-bold">Open League</h2><p class="text-[11px] text-white/60 mt-1">Klasemen gabungan lintas minggu.</p></div>
         </button>
       </div>
 
-      <!-- PANEL: CREATE SESSION -->
+      <!-- CREATE PANEL -->
       <div id="lobby-create-panel" class="hidden max-w-lg mx-auto bg-white text-club-950 rounded-3xl p-6 shadow-2xl space-y-4">
         <div class="flex items-center justify-between">
-          <button onclick="showLobbyPanel('cards')" class="text-xs font-bold text-slate-500 hover:text-club-950 flex items-center gap-1 cursor-pointer"><i data-lucide="arrow-left" class="w-4 h-4"></i> Kembali</button>
+          <button onclick="showLobbyPanel('cards')" class="text-xs font-bold text-slate-500 flex items-center gap-1 cursor-pointer"><i data-lucide="arrow-left" class="w-4 h-4"></i> Kembali</button>
           <span class="text-[10px] font-extrabold uppercase tracking-[0.2em] text-champagne-500">New Session</span>
         </div>
-
-        <div class="space-y-3.5">
-          <div>
-            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Nama Sesi</label>
-            <input type="text" id="create-title" placeholder="Contoh: Hybrid Vol 3" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-club-950" />
-          </div>
-
+        <div class="space-y-3">
+          <div><label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Nama Sesi</label><input type="text" id="create-title" placeholder="Contoh: Mabar Selasa Malam" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold" /></div>
           <div class="grid grid-cols-2 gap-2.5">
-            <div>
-              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Engine / Format</label>
-              <select id="create-engine" onchange="handleCreateEngineChange()" class="w-full px-3 py-3 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold">
-                <option value="hybrid">Hybrid Tennis (6P / 1 Court)</option>
-                <option value="mabar">Fun Mabar (Mix / Fix)</option>
-                <option value="sparing">Sparing Tim (A vs B)</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Olahraga</label>
-              <select id="create-sport" class="w-full px-3 py-3 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold">
-                <option value="tennis">Tennis</option>
-                <option value="badminton">Badminton</option>
-                <option value="pickleball">Pickleball</option>
-                <option value="pingpong">Pingpong</option>
-              </select>
-            </div>
+            <div><label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Engine / Format</label><select id="create-engine" onchange="handleCreateEngineChange()" class="w-full px-3 py-3 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold"><option value="hybrid">Hybrid Tennis (6P / 1 Court)</option><option value="mabar">Fun Mabar (Murni Single/Double)</option></select></div>
+            <div><label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Olahraga</label><select id="create-sport" class="w-full px-3 py-3 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold"><option value="tennis">Tennis</option><option value="badminton">Badminton</option><option value="pickleball">Pickleball</option><option value="pingpong">Pingpong</option></select></div>
           </div>
-
-          <div id="create-hybrid-info" class="p-3.5 rounded-2xl bg-club-50 border border-club-100 space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="text-[10px] font-extrabold uppercase tracking-widest text-club-900">Balanced Hybrid Rules</span>
-              <span class="px-2 py-0.5 rounded-full bg-club-900 text-champagne-300 text-[10px] font-bold">1 Court • 6 Players</span>
-            </div>
-            <div class="grid grid-cols-2 gap-2 text-[11px] text-slate-700 font-semibold">
-              <div class="bg-white p-2 rounded-xl border border-stone-200/80"><span class="text-[10px] text-slate-400 block uppercase">Doubles</span>Total 5 Games (17m)</div>
-              <div class="bg-white p-2 rounded-xl border border-stone-200/80"><span class="text-[10px] text-slate-400 block uppercase">Singles</span>Total 4 Games (14m)</div>
-            </div>
-            <p class="text-[10px] text-slate-500">15–30–40 • One Deuce Sudden Death • Alt Serve • Rest Guaranteed After Singles</p>
+          <div id="create-hybrid-info" class="p-3 rounded-2xl bg-club-50 border border-club-100 text-[11px] text-slate-700">
+            <strong>Hybrid 6P (Centre Court):</strong> Doubles Total 5G (17m) &amp; Singles Total 4G (14m). Rest otomatis setelah Singles.
           </div>
-
           <div id="create-extra-mabar" class="hidden grid grid-cols-3 gap-2">
-            <div>
-              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Kategori</label>
-              <select id="create-category" class="w-full px-2.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold">
-                <option value="double">Ganda (2v2)</option>
-                <option value="single">Single (1v1)</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Partner</label>
-              <select id="create-partner" class="w-full px-2.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold">
-                <option value="mix">Mix</option>
-                <option value="fix">Fix</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Lapangan</label>
-              <input type="number" id="create-courts" value="1" min="1" max="6" class="w-full px-2.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold" />
-            </div>
+            <div><label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Kategori</label><select id="create-category" class="w-full px-2.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold"><option value="double">Double (2v2)</option><option value="single">Single (1v1)</option></select></div>
+            <div><label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Partner</label><select id="create-partner" class="w-full px-2.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold"><option value="mix">Mix</option><option value="fix">Fix</option></select></div>
+            <div><label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Lapangan</label><input type="number" id="create-courts" value="1" min="1" max="6" class="w-full px-2.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold" /></div>
           </div>
-
-          <div>
-            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Hubungkan ke Open League (Opsional)</label>
-            <select id="create-league-select" class="w-full px-3 py-3 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold">
-              <option value="">— Sesi Lepas (Bukan Liga) —</option>
-            </select>
-          </div>
-
+          <div><label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Hubungkan ke Open League</label><select id="create-league-select" class="w-full px-3 py-3 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold"><option value="">— Sesi Lepas —</option></select></div>
           <div class="grid grid-cols-3 gap-2">
-            <div>
-              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Mulai</label>
-              <input type="time" id="create-start-time" value="19:00" class="w-full px-2.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold" />
-            </div>
-            <div>
-              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Warm-Up (m)</label>
-              <input type="number" id="create-warmup" value="8" min="5" max="15" class="w-full px-2.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold" />
-            </div>
-            <div>
-              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Buffer (m)</label>
-              <input type="number" id="create-buffer" value="4" min="3" max="10" class="w-full px-2.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold" />
-            </div>
+            <div><label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Mulai</label><input type="time" id="create-start-time" value="19:00" class="w-full px-2.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold" /></div>
+            <div><label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Warm-Up (m)</label><input type="number" id="create-warmup" value="8" class="w-full px-2.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold" /></div>
+            <div><label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Buffer (m)</label><input type="number" id="create-buffer" value="4" class="w-full px-2.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold" /></div>
           </div>
         </div>
-
-        <button onclick="createSession()" class="w-full py-3.5 rounded-xl bg-club-950 hover:bg-club-800 text-champagne-300 text-sm font-extrabold tracking-wide cursor-pointer">
-          Launch 3-Hour Session 🚀
-        </button>
+        <button onclick="createSession()" class="w-full py-3.5 rounded-xl bg-club-950 text-champagne-300 text-sm font-extrabold cursor-pointer">Launch Session 🚀</button>
       </div>
 
-      <!-- PANEL: JOIN / RECLAIM HOST -->
+      <!-- JOIN PANEL -->
       <div id="lobby-join-panel" class="hidden max-w-md mx-auto bg-white text-club-950 rounded-3xl p-6 shadow-2xl space-y-5">
-        <div class="flex items-center justify-between">
-          <button onclick="showLobbyPanel('cards')" class="text-xs font-bold text-slate-500 hover:text-club-950 flex items-center gap-1 cursor-pointer"><i data-lucide="arrow-left" class="w-4 h-4"></i> Kembali</button>
-          <span class="text-[10px] font-extrabold uppercase tracking-[0.2em] text-champagne-500">Join Room</span>
-        </div>
-
-        <div class="space-y-2">
-          <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500">Kode Room (Pemain)</label>
-          <div class="flex gap-2">
-            <input type="text" id="join-room-code" maxlength="6" placeholder="A1B2C3" class="flex-1 min-w-0 px-4 py-3 rounded-xl border border-slate-300 font-mono text-base font-extrabold uppercase tracking-widest text-club-950" />
-            <button onclick="joinByCode()" class="px-5 py-3 rounded-xl bg-club-950 text-champagne-300 text-xs font-extrabold cursor-pointer">Join</button>
-          </div>
-        </div>
-
-        <div class="pt-3 border-t border-slate-100 space-y-2">
-          <label class="block text-[10px] font-bold uppercase tracking-wider text-champagne-500">Reclaim Host (Host Token)</label>
-          <div class="flex gap-2">
-            <input type="text" id="reclaim-host-token" maxlength="6" placeholder="HOST69" class="flex-1 min-w-0 px-4 py-3 rounded-xl border border-champagne-300 bg-champagne-50 font-mono text-base font-extrabold uppercase tracking-widest text-club-950" />
-            <button onclick="reclaimHostByToken()" class="px-5 py-3 rounded-xl bg-champagne-500 text-club-950 text-xs font-extrabold cursor-pointer">Host</button>
-          </div>
-        </div>
+        <div class="flex items-center justify-between"><button onclick="showLobbyPanel('cards')" class="text-xs font-bold text-slate-500 flex items-center gap-1 cursor-pointer"><i data-lucide="arrow-left" class="w-4 h-4"></i> Kembali</button><span class="text-[10px] font-extrabold uppercase tracking-[0.2em] text-champagne-500">Join Room</span></div>
+        <div class="space-y-2"><label class="block text-[10px] font-bold uppercase text-slate-500">Kode Room</label><div class="flex gap-2"><input type="text" id="join-room-code" maxlength="6" placeholder="A1B2C3" class="flex-1 px-4 py-3 rounded-xl border border-slate-300 font-mono font-extrabold uppercase tracking-widest" /><button onclick="joinByCode()" class="px-5 py-3 rounded-xl bg-club-950 text-champagne-300 text-xs font-extrabold cursor-pointer">Join</button></div></div>
+        <div class="pt-3 border-t border-slate-100 space-y-2"><label class="block text-[10px] font-bold uppercase text-champagne-500">Reclaim Host (Host Token)</label><div class="flex gap-2"><input type="text" id="reclaim-host-token" maxlength="6" placeholder="HOST69" class="flex-1 px-4 py-3 rounded-xl border border-champagne-300 bg-champagne-50 font-mono font-extrabold uppercase tracking-widest" /><button onclick="reclaimHostByToken()" class="px-5 py-3 rounded-xl bg-champagne-500 text-club-950 text-xs font-extrabold cursor-pointer">Host</button></div></div>
       </div>
 
-      <!-- PANEL: OPEN LEAGUE -->
+      <!-- LEAGUE PANEL -->
       <div id="lobby-league-panel" class="hidden max-w-2xl mx-auto bg-white text-club-950 rounded-3xl p-6 shadow-2xl space-y-5">
-        <div class="flex items-center justify-between">
-          <button onclick="showLobbyPanel('cards')" class="text-xs font-bold text-slate-500 hover:text-club-950 flex items-center gap-1 cursor-pointer"><i data-lucide="arrow-left" class="w-4 h-4"></i> Kembali</button>
-          <span class="text-[10px] font-extrabold uppercase tracking-[0.2em] text-emerald-600">Open Community League</span>
-        </div>
-
+        <div class="flex items-center justify-between"><button onclick="showLobbyPanel('cards')" class="text-xs font-bold text-slate-500 flex items-center gap-1 cursor-pointer"><i data-lucide="arrow-left" class="w-4 h-4"></i> Kembali</button><span class="text-[10px] font-extrabold uppercase tracking-[0.2em] text-emerald-600">Open League</span></div>
         <div class="p-4 rounded-2xl bg-club-50 border border-club-100 space-y-3">
-          <div class="text-xs font-extrabold text-club-950">Buat Liga / Season Baru</div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <input type="text" id="new-league-name" placeholder="Nama Liga (mis: KORT S1)" class="sm:col-span-2 px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-bold" />
-            <select id="new-league-sport" class="px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-bold">
-              <option value="tennis">Tennis</option>
-              <option value="badminton">Badminton</option>
-              <option value="pickleball">Pickleball</option>
-              <option value="pingpong">Pingpong</option>
-            </select>
+            <input type="text" id="new-league-name" placeholder="Nama Liga" class="sm:col-span-2 px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-bold" />
+            <select id="new-league-sport" class="px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-bold"><option value="tennis">Tennis</option><option value="badminton">Badminton</option><option value="pickleball">Pickleball</option><option value="pingpong">Pingpong</option></select>
           </div>
           <button onclick="createLeague()" class="w-full py-2.5 rounded-xl bg-club-950 text-champagne-300 text-xs font-extrabold cursor-pointer">+ Buat Open League</button>
         </div>
-
-        <div class="space-y-2">
-          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Daftar Liga Aktif</div>
-          <div id="league-list-container" class="space-y-2 max-h-52 overflow-y-auto"></div>
-        </div>
-
+        <div id="league-list-container" class="space-y-2 max-h-52 overflow-y-auto"></div>
         <div id="league-standings-wrapper" class="hidden pt-3 border-t border-slate-100 space-y-2">
-          <div class="flex items-center justify-between">
-            <h3 id="selected-league-title" class="font-serif text-xl font-bold text-club-950">Klasemen Liga</h3>
-            <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">Akumulasi Lintas Minggu</span>
-          </div>
+          <h3 id="selected-league-title" class="font-serif text-xl font-bold text-club-950">Klasemen</h3>
           <div class="overflow-x-auto border border-slate-200 rounded-2xl">
             <table class="w-full text-left border-collapse text-xs whitespace-nowrap">
-              <thead class="bg-slate-50 text-[10px] uppercase font-extrabold text-slate-500 border-b border-slate-200">
-                <tr>
-                  <th class="py-2.5 pl-3 pr-2">#</th>
-                  <th class="py-2.5 px-2">Pemain</th>
-                  <th class="py-2.5 px-2 text-center">MD</th>
-                  <th class="py-2.5 px-2 text-center">Main</th>
-                  <th class="py-2.5 px-2 text-center">Win</th>
-                  <th class="py-2.5 px-2 text-center">Diff</th>
-                  <th class="py-2.5 px-2 text-right">Pts</th>
-                  <th class="py-2.5 pl-2 pr-3 text-right">WR</th>
-                </tr>
-              </thead>
+              <thead class="bg-slate-50 text-[10px] uppercase font-extrabold text-slate-500"><tr><th class="py-2 pl-3">#</th><th class="py-2 px-2">Pemain</th><th class="py-2 px-2 text-center">MD</th><th class="py-2 px-2 text-center">Main</th><th class="py-2 px-2 text-center">Win</th><th class="py-2 px-2 text-center">Diff</th><th class="py-2 px-2 text-right">Pts</th><th class="py-2 pr-3 text-right">WR</th></tr></thead>
               <tbody id="league-standings-body" class="divide-y divide-slate-100"></tbody>
             </table>
           </div>
         </div>
       </div>
     </div>
-
-    <div class="text-center text-[11px] text-white/40 tracking-wider">KORT ECOSYSTEM • KORT.MY.ID • CRAFTED WITH @ANGGAHENFER</div>
+    <div class="text-center text-[11px] text-white/40 tracking-wider">KORT ECOSYSTEM • KORT.MY.ID • @ANGGAHENFER</div>
   </div>
 
-  <!-- =========================================================
-       VIEW 2: ACTIVE WORKSPACE (FULL CENTRE COURT HYBRID UI)
-  ========================================================== -->
+  <!-- VIEW 2: ACTIVE WORKSPACE -->
   <div id="app-view" class="hidden min-h-screen flex-col pb-24 sm:pb-8">
     <header class="court-bg text-white border-b border-champagne-500/25 sticky top-0 z-30 shadow-md">
-      <div class="max-w-6xl mx-auto px-3.5 sm:px-6 py-2.5 sm:py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div class="max-w-6xl mx-auto px-3.5 sm:px-6 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div class="flex items-center justify-between gap-2 min-w-0">
           <div class="flex items-center gap-2.5 min-w-0">
-            <button onclick="returnToLobby()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-champagne-300 flex items-center justify-center shrink-0 cursor-pointer"><i data-lucide="home" class="w-4 h-4"></i></button>
-            <div class="min-w-0">
-              <h1 id="hdr-title" class="font-serif text-lg sm:text-xl font-bold text-white truncate leading-tight">KORT Session</h1>
-              <div class="flex items-center gap-1.5 text-[11px] text-white/65">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                <span id="hdr-meta" class="truncate">Hybrid • 1 Court • 3h • 6 Players</span>
-              </div>
-            </div>
+            <button onclick="returnToLobby()" class="w-9 h-9 rounded-xl bg-white/10 text-champagne-300 flex items-center justify-center shrink-0 cursor-pointer"><i data-lucide="home" class="w-4 h-4"></i></button>
+            <div class="min-w-0"><h1 id="hdr-title" class="font-serif text-lg sm:text-xl font-bold truncate leading-tight">KORT</h1><div id="hdr-meta" class="text-[11px] text-white/65 truncate">1 Court • 3h</div></div>
           </div>
-          <button onclick="copyRoomCode()" class="px-2.5 py-1.5 rounded-xl bg-club-900 border border-champagne-500/40 font-mono text-xs font-extrabold tracking-widest text-champagne-300 flex items-center gap-1.5 shrink-0 cursor-pointer">
-            <span id="hdr-code">------</span>
-            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-          </button>
+          <button onclick="copyRoomCode()" class="px-2.5 py-1.5 rounded-xl bg-club-900 border border-champagne-500/40 font-mono text-xs font-extrabold text-champagne-300 flex items-center gap-1.5 cursor-pointer"><span id="hdr-code">------</span><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
         </div>
-
         <div class="flex items-center gap-2">
-          <button id="host-badge-btn" onclick="openHostModal()" class="flex-1 sm:flex-initial justify-center px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-champagne-300 text-xs font-bold flex items-center gap-1.5 cursor-pointer">
-            <i id="host-lock-icon" data-lucide="lock" class="w-3.5 h-3.5"></i><span id="host-badge-text">Unlock Host</span>
-          </button>
-          <button onclick="copyInviteLink()" class="flex-1 sm:flex-initial justify-center px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer">
-            <i data-lucide="link" class="w-3.5 h-3.5 text-champagne-300"></i><span>Invite</span>
-          </button>
-          <button onclick="openStoryModal()" class="flex-1 sm:flex-initial justify-center px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-bold flex items-center gap-1.5 cursor-pointer">
-            <i data-lucide="camera" class="w-3.5 h-3.5"></i><span>Story</span>
-          </button>
-          <button onclick="copyWhatsApp()" class="flex-1 sm:flex-initial justify-center px-3 py-1.5 rounded-xl bg-champagne-500 text-club-950 text-xs font-extrabold flex items-center gap-1.5 cursor-pointer">
-            <i data-lucide="share-2" class="w-3.5 h-3.5"></i><span>WA</span>
-          </button>
+          <button onclick="openHostModal()" class="flex-1 sm:flex-initial justify-center px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-champagne-300 text-xs font-bold flex items-center gap-1.5 cursor-pointer"><i id="host-lock-icon" data-lucide="lock" class="w-3.5 h-3.5"></i><span id="host-badge-text">Unlock Host</span></button>
+          <button onclick="copyInviteLink()" class="flex-1 sm:flex-initial justify-center px-3 py-1.5 rounded-xl bg-white/10 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"><i data-lucide="link" class="w-3.5 h-3.5"></i><span>Invite</span></button>
+          <button onclick="openStoryModal()" class="flex-1 sm:flex-initial justify-center px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-bold flex items-center gap-1.5 cursor-pointer"><i data-lucide="camera" class="w-3.5 h-3.5"></i><span>Story</span></button>
+          <button onclick="copyWhatsApp()" class="flex-1 sm:flex-initial justify-center px-3 py-1.5 rounded-xl bg-champagne-500 text-club-950 text-xs font-extrabold flex items-center gap-1.5 cursor-pointer"><i data-lucide="share-2" class="w-3.5 h-3.5"></i><span>WA</span></button>
         </div>
       </div>
     </header>
@@ -402,165 +217,73 @@
     </div>
 
     <main class="flex-1 max-w-6xl w-full mx-auto px-3.5 sm:px-6 py-4 space-y-4">
-      <!-- Locked Rules & Time Budget Strip (Hybrid) -->
-      <div id="rules-strip" class="bg-club-950 text-white px-4 py-3 rounded-2xl border border-champagne-500/30 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <div class="flex flex-wrap items-center gap-2 text-[11px]">
-          <span class="px-2 py-0.5 rounded-md bg-champagne-500 text-club-950 font-extrabold uppercase tracking-wider">Hybrid Rules</span>
-          <span class="text-white/90 font-semibold">Doubles: 5 Games</span>
-          <span class="text-white/30">•</span>
-          <span class="text-white/90 font-semibold">Singles: 4 Games (Equal Share)</span>
-          <span class="text-white/30 hidden md:inline">•</span>
-          <span class="text-champagne-300/90 hidden md:inline">15-30-40 • 1 Deuce Sudden Death • Alt Serve • No TB</span>
-        </div>
-        <div class="flex items-center gap-2 text-xs font-mono font-bold text-emerald-300 shrink-0">
-          <i data-lucide="clock" class="w-3.5 h-3.5 text-champagne-400"></i>
-          <span id="time-budget-display">Est. 0m / 180m</span>
-        </div>
+      <div id="rules-strip" class="bg-club-950 text-white px-4 py-3 rounded-2xl border border-champagne-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px]">
+        <div class="flex flex-wrap items-center gap-2"><span class="px-2 py-0.5 rounded-md bg-champagne-500 text-club-950 font-extrabold uppercase">Hybrid Rules</span><span>Doubles: 5G • Singles: 4G • 1 Deuce Sudden Death</span></div>
+        <div class="font-mono font-bold text-emerald-300"><span id="time-budget-display">Est. 0m / 180m</span></div>
       </div>
 
-      <!-- Desktop Tabs -->
-      <div class="hidden sm:flex bg-white p-2 rounded-2xl border border-stone-200/90 items-center justify-between gap-2">
+      <div class="hidden sm:flex bg-white p-2 rounded-2xl border border-stone-200 items-center justify-between gap-2">
         <div class="flex items-center gap-1">
-          <button onclick="switchTab('schedule')" id="tab-btn-schedule" class="px-3.5 py-2 rounded-xl text-sm font-bold flex items-center gap-1.5 cursor-pointer">
-            <i data-lucide="calendar-days" class="w-4 h-4"></i><span>Rundown</span>
-            <span id="round-count-pill" class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-white/20">9M</span>
-          </button>
-          <button onclick="switchTab('leaderboard')" id="tab-btn-leaderboard" class="px-3.5 py-2 rounded-xl text-sm font-bold flex items-center gap-1.5 cursor-pointer">
-            <i data-lucide="trophy" class="w-4 h-4"></i><span>Leaderboard</span>
-          </button>
-          <button onclick="switchTab('fairness')" id="tab-btn-fairness" class="px-3.5 py-2 rounded-xl text-sm font-bold flex items-center gap-1.5 cursor-pointer">
-            <i data-lucide="scale" class="w-4 h-4"></i><span>Quota &amp; Stamina</span>
-          </button>
-          <button onclick="switchTab('roster')" id="tab-btn-roster" class="px-3.5 py-2 rounded-xl text-sm font-bold flex items-center gap-1.5 cursor-pointer">
-            <i data-lucide="sliders-horizontal" class="w-4 h-4"></i><span>Players</span>
-          </button>
+          <button onclick="switchTab('schedule')" id="tab-btn-schedule" class="px-3.5 py-2 rounded-xl text-sm font-bold flex items-center gap-1.5 cursor-pointer"><i data-lucide="calendar-days" class="w-4 h-4"></i><span>Rundown</span><span id="round-count-pill" class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-white/20">0M</span></button>
+          <button onclick="switchTab('leaderboard')" id="tab-btn-leaderboard" class="px-3.5 py-2 rounded-xl text-sm font-bold flex items-center gap-1.5 cursor-pointer"><i data-lucide="trophy" class="w-4 h-4"></i><span>Leaderboard</span></button>
+          <button onclick="switchTab('fairness')" id="tab-btn-fairness" class="px-3.5 py-2 rounded-xl text-sm font-bold flex items-center gap-1.5 cursor-pointer"><i data-lucide="scale" class="w-4 h-4"></i><span>Quota &amp; Stamina</span></button>
+          <button onclick="switchTab('roster')" id="tab-btn-roster" class="px-3.5 py-2 rounded-xl text-sm font-bold flex items-center gap-1.5 cursor-pointer"><i data-lucide="sliders-horizontal" class="w-4 h-4"></i><span>Players</span></button>
         </div>
-
         <div class="flex items-center gap-2 ml-auto pr-1">
-          <span id="progress-summary-text" class="text-xs font-semibold text-slate-400">0/9 Final</span>
-          <button id="top-extend-btn" onclick="addDynamicNextMatch()" class="hidden px-3 py-2 rounded-xl bg-club-900 hover:bg-club-800 text-champagne-300 text-xs font-bold flex items-center gap-1 cursor-pointer">
-            <i data-lucide="plus" class="w-3.5 h-3.5"></i><span>+ Next Match</span>
-          </button>
+          <span id="progress-summary-text" class="text-xs font-semibold text-slate-400">0/0 Final</span>
+          <button id="top-extend-btn" onclick="handleAddNextMatch()" class="hidden px-3 py-2 rounded-xl bg-club-900 text-champagne-300 text-xs font-bold flex items-center gap-1 cursor-pointer"><i data-lucide="plus" class="w-3.5 h-3.5"></i><span>+ Next Match</span></button>
         </div>
       </div>
 
-      <!-- Mobile Compact Status Strip -->
-      <div class="flex sm:hidden items-center justify-between bg-white px-3.5 py-2.5 rounded-2xl border border-stone-200/90 text-xs">
-        <span id="mobile-progress-text" class="font-bold text-slate-600">0/9 Matches Final</span>
-        <button id="mobile-top-extend-btn" onclick="addDynamicNextMatch()" class="hidden px-2.5 py-1 rounded-lg bg-club-900 text-champagne-300 font-bold text-[11px] flex items-center gap-1">
-          <i data-lucide="plus" class="w-3 h-3"></i><span>+ Next Match</span>
-        </button>
+      <div class="flex sm:hidden items-center justify-between bg-white px-3.5 py-2.5 rounded-2xl border border-stone-200 text-xs">
+        <span id="mobile-progress-text" class="font-bold text-slate-600">0/0 Final</span>
+        <button id="mobile-top-extend-btn" onclick="handleAddNextMatch()" class="hidden px-2.5 py-1 rounded-lg bg-club-900 text-champagne-300 font-bold text-[11px] flex items-center gap-1"><i data-lucide="plus" class="w-3 h-3"></i><span>+ Next Match</span></button>
       </div>
 
-      <!-- TAB 1: RUNDOWN -->
       <div id="tab-panel-schedule" class="space-y-3.5">
         <div id="schedule-container" class="space-y-3"></div>
-
-        <div id="endless-play-bar" class="hidden bg-white rounded-2xl p-4 border border-stone-200/90 flex flex-wrap items-center justify-between gap-2.5">
+        <div id="endless-play-bar" class="hidden bg-white rounded-2xl p-4 border border-stone-200 flex flex-wrap items-center justify-between gap-2.5">
           <div class="flex items-center gap-2">
-            <button id="remove-cycle-btn" onclick="removeLastUpcomingMatch()" class="hidden px-3.5 py-2.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold cursor-pointer">Remove Last Upcoming</button>
-            <button onclick="rebalanceRemainingSchedule()" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold flex items-center gap-1.5 cursor-pointer">
-              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i><span>Re-optimize Upcoming</span>
-            </button>
+            <button id="remove-cycle-btn" onclick="removeLastUpcomingMatch()" class="hidden px-3.5 py-2.5 rounded-xl border border-rose-200 bg-rose-50 text-rose-700 text-xs font-bold cursor-pointer">Remove Last</button>
+            <button id="rebalance-btn" onclick="HybridEngine.rebalanceUpcoming()" class="px-3.5 py-2.5 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold flex items-center gap-1.5 cursor-pointer"><i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i><span>Re-optimize</span></button>
           </div>
-          <button onclick="addDynamicNextMatch()" class="ml-auto px-4 py-2.5 rounded-xl bg-club-950 hover:bg-club-800 text-champagne-300 text-xs sm:text-sm font-extrabold shadow-sm flex items-center gap-1.5 cursor-pointer">
-            <i data-lucide="plus-circle" class="w-4 h-4"></i><span>Add Smart Match</span>
-          </button>
+          <button onclick="handleAddNextMatch()" class="ml-auto px-4 py-2.5 rounded-xl bg-club-950 text-champagne-300 text-xs font-extrabold flex items-center gap-1.5 cursor-pointer"><i data-lucide="plus-circle" class="w-4 h-4"></i><span>+ Generate Next</span></button>
         </div>
       </div>
 
-      <!-- TAB 2: LEADERBOARD (12 COLUMNS) -->
       <div id="tab-panel-leaderboard" class="hidden space-y-3.5">
-        <div class="flex items-center justify-between bg-white px-4 py-3 rounded-2xl border border-stone-200/90">
-          <div>
-            <span class="text-xs font-extrabold text-club-950 block">Final Leaderboard (1 Game Won = 1 Pt)</span>
-            <span class="text-[11px] text-slate-400">Sorted by Total Pts → Wins → Win Rate → Joint Rank</span>
-          </div>
-          <button onclick="openStoryModal()" class="px-3.5 py-2 rounded-xl bg-club-950 hover:bg-club-800 text-champagne-300 text-xs font-extrabold flex items-center gap-1.5 cursor-pointer">
-            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i><span>Share IG Story</span>
-          </button>
-        </div>
-        <div class="bg-white rounded-3xl shadow-xs border border-stone-200/90 overflow-hidden">
+        <div class="bg-white rounded-3xl border border-stone-200 overflow-hidden">
           <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse whitespace-nowrap">
-              <thead>
-                <tr class="border-b border-slate-200 text-[10px] font-extrabold uppercase tracking-wider text-slate-500 bg-slate-50/90">
-                  <th class="py-3 pl-4 pr-2">Rank</th>
-                  <th class="py-3 px-2.5">Player</th>
-                  <th class="py-3 px-2 text-center">Dbl</th>
-                  <th class="py-3 px-2 text-center">Sgl</th>
-                  <th class="py-3 px-2 text-center">Tot</th>
-                  <th class="py-3 px-2 text-center text-emerald-700">W</th>
-                  <th class="py-3 px-2 text-center text-rose-600">L</th>
-                  <th class="py-3 px-2 text-center text-slate-500">T</th>
-                  <th class="py-3 px-2 text-center">Dbl Pts</th>
-                  <th class="py-3 px-2 text-center">Sgl Pts</th>
-                  <th class="py-3 px-2 text-right">Total Pts</th>
-                  <th class="py-3 pl-2 pr-4 text-right">Win Rate</th>
-                </tr>
-              </thead>
-              <tbody id="leaderboard-body" class="divide-y divide-slate-100 text-xs"></tbody>
+            <table class="w-full text-left border-collapse whitespace-nowrap text-xs">
+              <thead><tr class="border-b border-slate-200 text-[10px] font-extrabold uppercase text-slate-500 bg-slate-50"><th class="py-3 pl-4 pr-2">Rank</th><th class="py-3 px-2.5">Player</th><th class="py-3 px-2 text-center">Dbl</th><th class="py-3 px-2 text-center">Sgl</th><th class="py-3 px-2 text-center">Tot</th><th class="py-3 px-2 text-center text-emerald-700">W</th><th class="py-3 px-2 text-center text-rose-600">L</th><th class="py-3 px-2 text-center">T</th><th class="py-3 px-2 text-center">Dbl Pts</th><th class="py-3 px-2 text-center">Sgl Pts</th><th class="py-3 px-2 text-right">Total Pts</th><th class="py-3 pl-2 pr-4 text-right">Win Rate</th></tr></thead>
+              <tbody id="leaderboard-body" class="divide-y divide-slate-100"></tbody>
             </table>
           </div>
         </div>
       </div>
 
-      <!-- TAB 3: QUOTA & STAMINA -->
       <div id="tab-panel-fairness" class="hidden space-y-3.5">
-        <div class="bg-white px-4 py-3 rounded-2xl border border-stone-200/90 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <span class="font-bold text-club-950">Equal Singles/Doubles Distribution &amp; Stamina Monitor</span>
-          <span id="equity-summary-badge" class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 font-bold border border-emerald-200">Max Match Spread: 0</span>
-        </div>
+        <div class="bg-white px-4 py-3 rounded-2xl border border-stone-200 flex items-center justify-between text-xs"><span class="font-bold text-club-950">Distribusi &amp; Stamina Monitor</span><span id="equity-summary-badge" class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 font-bold border border-emerald-200">Spread: 0</span></div>
         <div id="fairness-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
       </div>
 
-      <!-- TAB 4: PLAYERS & SETTINGS -->
       <div id="tab-panel-roster" class="hidden">
-        <div class="max-w-xl mx-auto bg-white rounded-3xl shadow-xs border border-stone-200/90 p-5 sm:p-6 space-y-5">
-          <div>
-            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Session Title</label>
-            <input type="text" id="roster-title" onchange="saveSessionMeta()" class="w-full px-3.5 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-slate-900" />
-          </div>
-
+        <div class="max-w-xl mx-auto bg-white rounded-3xl border border-stone-200 p-5 sm:p-6 space-y-5">
+          <div><label class="block text-[11px] font-bold uppercase text-slate-400 mb-1.5">Session Title</label><input type="text" id="roster-title" onchange="saveSessionMeta()" class="w-full px-3.5 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold" /></div>
           <div class="grid grid-cols-3 gap-2.5">
-            <div>
-              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Start Time</label>
-              <input type="time" id="roster-start-time" onchange="saveSessionMeta()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold" />
-            </div>
-            <div>
-              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Warm-up (m)</label>
-              <input type="number" id="roster-warmup" min="5" max="15" onchange="saveSessionMeta()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold" />
-            </div>
-            <div>
-              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Buffer (m)</label>
-              <input type="number" id="roster-buffer" min="3" max="10" onchange="saveSessionMeta()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold" />
-            </div>
+            <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Start</label><input type="time" id="roster-start-time" onchange="saveSessionMeta()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold" /></div>
+            <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Warm-up</label><input type="number" id="roster-warmup" onchange="saveSessionMeta()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold" /></div>
+            <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Buffer</label><input type="number" id="roster-buffer" onchange="saveSessionMeta()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold" /></div>
           </div>
-
           <div>
-            <div class="flex items-center justify-between mb-2">
-              <div>
-                <label class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">Daftar Pemain</label>
-                <span class="text-[10px] text-slate-400">Untuk Hybrid 6P: isi 6 nama &amp; toggle Singles ON/OFF</span>
-              </div>
-              <button onclick="addExtraPlayerRow()" id="add-extra-player-btn" class="hidden text-xs font-bold text-club-900 hover:underline cursor-pointer">+ Tambah Pemain</button>
-            </div>
+            <div class="flex items-center justify-between mb-2"><label class="text-[11px] font-bold uppercase text-slate-400">Daftar Pemain</label><button onclick="addExtraPlayerRow()" id="add-extra-player-btn" class="hidden text-xs font-bold text-club-900 cursor-pointer">+ Tambah Pemain</button></div>
             <div id="player-inputs-container" class="space-y-2.5"></div>
           </div>
-
-          <div class="pt-2 flex gap-2.5">
-            <button onclick="rebalanceRemainingSchedule()" class="flex-1 py-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
-              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i><span>Rebuild Upcoming</span>
-            </button>
-            <button onclick="switchTab('schedule')" class="flex-1 py-3.5 rounded-xl bg-club-900 hover:bg-club-800 text-champagne-300 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
-              <span>Done</span><i data-lucide="check" class="w-3.5 h-3.5"></i>
-            </button>
-          </div>
+          <button onclick="switchTab('schedule')" class="w-full py-3.5 rounded-xl bg-club-900 text-champagne-300 text-xs font-bold cursor-pointer">Done → Lihat Rundown</button>
         </div>
       </div>
     </main>
 
-    <!-- Mobile Bottom Nav -->
     <nav class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-stone-200 shadow-lg safe-bottom">
       <div class="flex justify-around py-1.5">
         <button onclick="switchTab('schedule')" id="mob-tab-schedule" class="flex-1 py-1.5 flex flex-col items-center gap-0.5 text-club-950 font-bold"><i data-lucide="calendar-days" class="w-5 h-5"></i><span class="text-[10px]">Matches</span></button>
@@ -571,479 +294,32 @@
     </nav>
   </div>
 
+  <!-- MODULAR SCRIPTS -->
+  <script src="./js/config.js"></script>
+  <script src="./js/lobby.js"></script>
+  <script src="./js/hybrid.js"></script>
+  <script src="./js/mabar.js"></script>
+  <script src="./js/story.js"></script>
   <script>
     // =========================================================
-    // 1. SUPABASE INIT (KORT.MY.ID)
+    // ROUTER & SHARED RENDERERS (Connects Hybrid & Mabar)
     // =========================================================
-    const SUPABASE_URL = 'https://ngezjcgwsrcxzcyjmxee.supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_yF_Ata8FqWZWDBXUhPkE8A_qp6M8-gp';
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-    const RULES = {
-      totalMinutes: 180,
-      doublesGamesTotal: 5,
-      singlesGamesTotal: 4,
-      doublesDurationMin: 17,
-      singlesDurationMin: 14,
-    };
-
-    const app = {
-      session: null,
-      isHost: false,
-      players: [],        // session_players rows
-      matches: [],        // matches rows
-      singlesAllowed: [true, true, true, true, true, true],
-      leagues: [],
-      activeTab: 'schedule',
-      realtimeChannel: null,
-      storyPhoto: null,
-      storyAccentIdx: 0,
-    };
-
-    const STORY_ACCENTS = [
-      { name: "Championship Gold", primary: "#facc15" },
-      { name: "Grand Slam Emerald", primary: "#34d399" },
-      { name: "Clay Court Terracotta", primary: "#fb923c" }
-    ];
-
-    function genCode() {
-      const c = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-      let r = '';
-      for (let i = 0; i < 6; i++) r += c[Math.floor(Math.random() * c.length)];
-      return r;
-    }
-
-    function esc(s) {
-      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    }
-
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      document.getElementById('toast-message').textContent = msg;
-      el.classList.remove('translate-y-24', 'opacity-0');
-      clearTimeout(window._t);
-      window._t = setTimeout(() => el.classList.add('translate-y-24', 'opacity-0'), 2600);
-    }
-
-    function formatClock(startHHMM, offsetMin) {
-      const [hh, mm] = (startHHMM || '19:00').split(':').map(n => parseInt(n, 10) || 0);
-      const tot = (hh * 60 + mm + offsetMin) % 1440;
-      return `${String(Math.floor(tot / 60)).padStart(2, '0')}:${String(tot % 60).padStart(2, '0')}`;
-    }
-
-    function getLocalSinglesAllowed() {
-      if (!app.session) return [true, true, true, true, true, true];
-      try {
-        const saved = JSON.parse(localStorage.getItem(`kort_sa_${app.session.room_code}`));
-        if (Array.isArray(saved) && saved.length === 6) return saved;
-      } catch (e) {}
-      return [true, true, true, true, true, true];
-    }
-
-    function saveLocalSinglesAllowed() {
+    function handleAddNextMatch() {
       if (!app.session) return;
-      localStorage.setItem(`kort_sa_${app.session.room_code}`, JSON.stringify(app.singlesAllowed));
+      if (app.session.engine_type === 'hybrid') HybridEngine.addNextMatch();
+      else MabarEngine.generateRound();
     }
 
-    // =========================================================
-    // 2. LOBBY & OPEN LEAGUE
-    // =========================================================
-    function showLobbyPanel(name) {
-      ['lobby-cards', 'lobby-create-panel', 'lobby-join-panel', 'lobby-league-panel'].forEach(id => {
-        document.getElementById(id).classList.add('hidden');
-      });
-      if (name === 'cards') document.getElementById('lobby-cards').classList.remove('hidden');
-      if (name === 'create') { document.getElementById('lobby-create-panel').classList.remove('hidden'); loadLeagues(); }
-      if (name === 'join') document.getElementById('lobby-join-panel').classList.remove('hidden');
-      if (name === 'league') { document.getElementById('lobby-league-panel').classList.remove('hidden'); loadLeagues(); }
-      lucide.createIcons();
-    }
-
-    function handleCreateEngineChange() {
-      const eng = document.getElementById('create-engine').value;
-      document.getElementById('create-hybrid-info').classList.toggle('hidden', eng !== 'hybrid');
-      document.getElementById('create-extra-mabar').classList.toggle('hidden', eng === 'hybrid');
-      if (eng === 'hybrid') document.getElementById('create-sport').value = 'tennis';
-    }
-
-    async function loadLeagues() {
-      const { data } = await sb.from('leagues').select('*').order('created_at', { ascending: false });
-      app.leagues = data || [];
-      document.getElementById('create-league-select').innerHTML =
-        `<option value="">— Sesi Lepas (Bukan Liga) —</option>` +
-        app.leagues.map(l => `<option value="${l.id}">${esc(l.name)} (${l.sport_type.toUpperCase()})</option>`).join('');
-      const list = document.getElementById('league-list-container');
-      if (!app.leagues.length) {
-        list.innerHTML = `<div class="text-xs text-slate-400 py-3 text-center">Belum ada liga. Buat satu di atas!</div>`;
-        return;
-      }
-      list.innerHTML = app.leagues.map(l => `
-        <button onclick="viewLeagueStandings('${l.id}','${esc(l.name)}')" class="w-full p-3 rounded-xl border border-slate-200 hover:border-club-900 bg-slate-50 flex items-center justify-between text-left cursor-pointer">
-          <div><div class="text-xs font-extrabold text-club-950">${esc(l.name)}</div><div class="text-[10px] text-slate-500 uppercase">${l.sport_type}</div></div>
-          <span class="text-xs font-bold text-emerald-700">Klasemen →</span>
-        </button>`).join('');
-    }
-
-    async function createLeague() {
-      const name = document.getElementById('new-league-name').value.trim();
-      const sport = document.getElementById('new-league-sport').value;
-      if (!name) return showToast('Isi nama liga dulu bre!');
-      const { error } = await sb.from('leagues').insert([{ name, sport_type: sport }]);
-      if (error) return showToast('Error: ' + error.message);
-      document.getElementById('new-league-name').value = '';
-      showToast('Open League dibuat!');
-      loadLeagues();
-    }
-
-    async function viewLeagueStandings(leagueId, leagueName) {
-      document.getElementById('league-standings-wrapper').classList.remove('hidden');
-      document.getElementById('selected-league-title').textContent = leagueName;
-      const { data } = await sb.from('league_standings').select('*').eq('league_id', leagueId).order('total_points', { ascending: false });
-      const tbody = document.getElementById('league-standings-body');
-      if (!data || !data.length) {
-        tbody.innerHTML = `<tr><td colspan="8" class="py-5 text-center text-slate-400">Belum ada data pertandingan di liga ini.</td></tr>`;
-        return;
-      }
-      tbody.innerHTML = data.map((r, i) => `
-        <tr class="${i === 0 ? 'bg-champagne-50' : ''}">
-          <td class="py-2.5 pl-3 pr-2 font-mono font-extrabold text-champagne-500">#${i + 1}</td>
-          <td class="py-2.5 px-2 font-bold text-club-950">${esc(r.player_name)}</td>
-          <td class="py-2.5 px-2 text-center font-mono">${r.matchdays_played}</td>
-          <td class="py-2.5 px-2 text-center font-mono">${r.total_matches}</td>
-          <td class="py-2.5 px-2 text-center font-bold text-emerald-700">${r.total_wins}</td>
-          <td class="py-2.5 px-2 text-center font-mono">${r.total_point_diff > 0 ? '+' : ''}${r.total_point_diff}</td>
-          <td class="py-2.5 px-2 text-right font-mono font-extrabold">${r.total_points}</td>
-          <td class="py-2.5 pl-2 pr-3 text-right font-mono font-bold text-emerald-800">${r.win_rate}%</td>
-        </tr>`).join('');
-    }
-
-    // =========================================================
-    // 3. CREATE / JOIN / RECLAIM SESSION
-    // =========================================================
-    async function createSession() {
-      const title = document.getElementById('create-title').value.trim() || 'Friday Night Centre Court';
-      const engine = document.getElementById('create-engine').value;
-      const sport = document.getElementById('create-sport').value;
-      const category = engine === 'hybrid' ? 'hybrid' : document.getElementById('create-category').value;
-      const partner = engine === 'hybrid' ? 'mix' : (category === 'single' ? 'single' : document.getElementById('create-partner').value);
-      const courts = engine === 'hybrid' ? 1 : (parseInt(document.getElementById('create-courts').value, 10) || 1);
-      const leagueId = document.getElementById('create-league-select').value || null;
-      const startTime = document.getElementById('create-start-time').value || '19:00';
-      const warmupMin = parseInt(document.getElementById('create-warmup').value, 10) || 8;
-      const bufferMin = parseInt(document.getElementById('create-buffer').value, 10) || 4;
-      const roomCode = genCode(), hostToken = genCode();
-
-      const { data, error } = await sb.from('sessions').insert([{
-        title, engine_type: engine, sport_type: sport, match_category: category,
-        partner_mode: partner, court_count: courts, league_id: leagueId,
-        room_code: roomCode, host_token: hostToken, start_time: startTime,
-        warmup_min: warmupMin, buffer_min: bufferMin
-      }]).select().single();
-      if (error) return showToast('Error: ' + error.message);
-
-      // Seed 6 slots for Hybrid immediately (Centre Court feel!)
-      if (engine === 'hybrid') {
-        const seedPlayers = ['Player 1', 'Player 2', 'Player 3', 'Player 4', 'Player 5', 'Player 6'].map(name => ({
-          session_id: data.id, player_name: name, team_name: 'A'
-        }));
-        await sb.from('session_players').insert(seedPlayers);
-      }
-
-      localStorage.setItem(`kort_host_${roomCode}`, hostToken);
-      app.isHost = true;
-      await enterSession(data);
-      if (engine === 'hybrid') {
-        await generateHybridInitialSchedule();
-        switchTab('roster');
-      }
-      showToast(`Room ${roomCode} aktif! Host Token: ${hostToken}`);
-    }
-
-    async function joinByCode(codeParam) {
-      const code = (codeParam || document.getElementById('join-room-code').value || '').trim().toUpperCase();
-      if (code.length < 4) return showToast('Masukkan kode room valid');
-      const { data, error } = await sb.from('sessions').select('*').eq('room_code', code).maybeSingle();
-      if (error || !data) return showToast('Room tidak ditemukan!');
-      app.isHost = localStorage.getItem(`kort_host_${code}`) === data.host_token;
-      enterSession(data);
-    }
-
-    async function reclaimHostByToken() {
-      const token = document.getElementById('reclaim-host-token').value.trim().toUpperCase();
-      const { data } = await sb.from('sessions').select('*').eq('host_token', token).maybeSingle();
-      if (!data) return showToast('Host Token salah!');
-      localStorage.setItem(`kort_host_${data.room_code}`, token);
-      app.isHost = true;
-      enterSession(data);
-      showToast('Host Mode dipulihkan!');
-    }
-
-    async function enterSession(session) {
-      app.session = session;
-      app.singlesAllowed = getLocalSinglesAllowed();
-      document.getElementById('lobby-view').classList.add('hidden');
-      const av = document.getElementById('app-view');
-      av.classList.remove('hidden'); av.classList.add('flex');
-
-      const u = new URL(window.location.href);
-      u.searchParams.set('code', session.room_code);
-      window.history.replaceState({}, '', u.toString());
-
-      document.getElementById('hdr-title').textContent = session.title;
-      document.getElementById('hdr-code').textContent = session.room_code;
-      document.getElementById('hdr-meta').textContent = session.engine_type === 'hybrid'
-        ? `1 Court • 3h • Start ${session.start_time}`
-        : `${session.engine_type.toUpperCase()} • ${session.sport_type.toUpperCase()}`;
-
-      document.getElementById('roster-title').value = session.title;
-      document.getElementById('roster-start-time').value = session.start_time || '19:00';
-      document.getElementById('roster-warmup').value = session.warmup_min || 8;
-      document.getElementById('roster-buffer').value = session.buffer_min || 4;
-      document.getElementById('rules-strip').classList.toggle('hidden', session.engine_type !== 'hybrid');
-      document.getElementById('add-extra-player-btn').classList.toggle('hidden', session.engine_type === 'hybrid');
-
-      await fetchSessionData();
-      subscribeRealtime(session.id);
-      updateHostUI();
-      lucide.createIcons();
-    }
-
-    function returnToLobby() {
-      if (app.realtimeChannel) sb.removeChannel(app.realtimeChannel);
-      app.session = null;
-      document.getElementById('app-view').classList.add('hidden');
-      document.getElementById('app-view').classList.remove('flex');
-      document.getElementById('lobby-view').classList.remove('hidden');
-      showLobbyPanel('cards');
-    }
-
-    function updateHostUI() {
-      const icon = document.getElementById('host-lock-icon');
-      const txt = document.getElementById('host-badge-text');
-      const banner = document.getElementById('host-info-banner');
-      if (app.isHost) {
-        txt.textContent = 'Host Active';
-        icon.setAttribute('data-lucide', 'unlock');
-        banner.classList.remove('hidden');
-        document.getElementById('banner-room').textContent = app.session.room_code;
-        document.getElementById('banner-token').textContent = app.session.host_token;
-        document.getElementById('endless-play-bar').classList.remove('hidden');
-        document.getElementById('top-extend-btn').classList.remove('hidden');
-        document.getElementById('mobile-top-extend-btn').classList.remove('hidden');
-      } else {
-        txt.textContent = 'Unlock Host';
-        icon.setAttribute('data-lucide', 'lock');
-        banner.classList.add('hidden');
-        document.getElementById('endless-play-bar').classList.add('hidden');
-        document.getElementById('top-extend-btn').classList.add('hidden');
-        document.getElementById('mobile-top-extend-btn').classList.add('hidden');
-      }
-      renderAll();
-      lucide.createIcons();
-    }
-
-    function openHostModal() {
-      if (app.isHost) { app.isHost = false; updateHostUI(); return showToast('Mode Penonton aktif'); }
-      document.getElementById('host-token-input').value = '';
-      document.getElementById('host-modal').classList.remove('hidden');
-      document.getElementById('host-modal').classList.add('flex');
-    }
-    function closeHostModal() {
-      document.getElementById('host-modal').classList.add('hidden');
-      document.getElementById('host-modal').classList.remove('flex');
-    }
-    function verifyHostToken() {
-      const entered = document.getElementById('host-token-input').value.trim().toUpperCase();
-      if (app.session && entered === app.session.host_token) {
-        app.isHost = true;
-        localStorage.setItem(`kort_host_${app.session.room_code}`, entered);
-        closeHostModal();
-        updateHostUI();
-        showToast('Host Mode Unlocked!');
-      } else showToast('Host Token salah!');
-    }
-
-    // =========================================================
-    // 4. REALTIME SYNC
-    // =========================================================
-    async function fetchSessionData() {
+    function handleAdjustScore(matchId, team, delta) {
       if (!app.session) return;
-      const [pRes, mRes] = await Promise.all([
-        sb.from('session_players').select('*').eq('session_id', app.session.id).order('created_at', { ascending: true }),
-        sb.from('matches').select('*').eq('session_id', app.session.id).order('match_number', { ascending: true }),
-      ]);
-      app.players = pRes.data || [];
-      app.matches = mRes.data || [];
-      renderAll();
+      if (app.session.engine_type === 'hybrid') HybridEngine.adjustScore(matchId, team, delta);
+      else MabarEngine.adjustScore(matchId, team, delta);
     }
 
-    function subscribeRealtime(sessionId) {
-      if (app.realtimeChannel) sb.removeChannel(app.realtimeChannel);
-      app.realtimeChannel = sb.channel(`kort_${sessionId}`)
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'session_players', filter: `session_id=eq.${sessionId}` }, fetchSessionData)
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'matches', filter: `session_id=eq.${sessionId}` }, fetchSessionData)
-        .subscribe();
-    }
-
-    async function saveSessionMeta() {
-      if (!app.isHost || !app.session) return;
-      const title = document.getElementById('roster-title').value.trim() || app.session.title;
-      const start_time = document.getElementById('roster-start-time').value || '19:00';
-      const warmup_min = parseInt(document.getElementById('roster-warmup').value, 10) || 8;
-      const buffer_min = parseInt(document.getElementById('roster-buffer').value, 10) || 4;
-      await sb.from('sessions').update({ title, start_time, warmup_min, buffer_min }).eq('id', app.session.id);
-      Object.assign(app.session, { title, start_time, warmup_min, buffer_min });
-      document.getElementById('hdr-title').textContent = title;
-      document.getElementById('hdr-meta').textContent = app.session.engine_type === 'hybrid'
-        ? `1 Court • 3h • Start ${start_time}` : `${app.session.engine_type.toUpperCase()} • ${app.session.sport_type.toUpperCase()}`;
-      renderSchedule();
-      showToast('Pengaturan sesi disimpan');
-    }
-
-    // =========================================================
-    // 5. CENTRE COURT HYBRID ENGINE (EXACT OPTIMAL 6P + SMART NEXT)
-    // =========================================================
-    function pairKey(a, b) { return a < b ? `${a}-${b}` : `${b}-${a}`; }
-
-    function analyzeHistory(matchesList) {
-      const n = app.players.length || 6;
-      const sP = Array(n).fill(0), dP = Array(n).fill(0), tP = Array(n).fill(0);
-      const sOpp = new Set(), dPart = new Set(), dOpp = new Set();
-      matchesList.forEach(m => {
-        const t1 = (m.team_a_name || []).map(idx => app.players.findIndex(p => p.player_name === idx)).filter(i => i >= 0);
-        const t2 = (m.team_b_name || []).map(idx => app.players.findIndex(p => p.player_name === idx)).filter(i => i >= 0);
-        [...t1, ...t2].forEach(i => { tP[i]++; if (m.match_type === 'SINGLES') sP[i]++; else dP[i]++; });
-        if (m.match_type === 'SINGLES' && t1[0] >= 0 && t2[0] >= 0) sOpp.add(pairKey(t1[0], t2[0]));
-        else {
-          if (t1.length === 2) dPart.add(pairKey(t1[0], t1[1]));
-          if (t2.length === 2) dPart.add(pairKey(t2[0], t2[1]));
-          t1.forEach(a => t2.forEach(b => dOpp.add(pairKey(a, b))));
-        }
-      });
-      return { sP, dP, tP, sOpp, dPart, dOpp };
-    }
-
-    function getConsecutiveStreak(matchesList, pName) {
-      let st = 0;
-      for (let i = matchesList.length - 1; i >= 0; i--) {
-        const act = [...(matchesList[i].team_a_name || []), ...(matchesList[i].team_b_name || [])];
-        if (act.includes(pName)) st++; else break;
-      }
-      return st;
-    }
-
-    function playedSinglesLast(matchesList, pName) {
-      if (!matchesList.length) return false;
-      const last = matchesList[matchesList.length - 1];
-      if (last.match_type !== 'SINGLES') return false;
-      return [...(last.team_a_name || []), ...(last.team_b_name || [])].includes(pName);
-    }
-
-    function computeUsedMinutes(matchesList) {
-      let tot = app.session?.warmup_min || 8;
-      const buf = app.session?.buffer_min || 4;
-      matchesList.forEach((m, i) => {
-        tot += m.match_type === 'SINGLES' ? RULES.singlesDurationMin : RULES.doublesDurationMin;
-        if (i < matchesList.length - 1) tot += buf;
-      });
-      return tot;
-    }
-
-    async function generateHybridInitialSchedule() {
-      const names = app.players.slice(0, 6).map(p => p.player_name);
-      const OPTIMAL_6P = [
-        { type: 'DOUBLES', t1: [0, 1], t2: [2, 3], rest: [4, 5] },
-        { type: 'SINGLES', t1: [4], t2: [5], rest: [0, 1, 2, 3] },
-        { type: 'DOUBLES', t1: [0, 4], t2: [2, 5], rest: [1, 3] },
-        { type: 'SINGLES', t1: [1], t2: [3], rest: [0, 2, 4, 5] },
-        { type: 'DOUBLES', t1: [1, 4], t2: [3, 5], rest: [0, 2] },
-        { type: 'SINGLES', t1: [0], t2: [2], rest: [1, 3, 4, 5] },
-        { type: 'SINGLES', t1: [3], t2: [4], rest: [0, 1, 2, 5] },
-        { type: 'SINGLES', t1: [0], t2: [5], rest: [1, 2, 3, 4] },
-        { type: 'SINGLES', t1: [1], t2: [2], rest: [0, 3, 4, 5] },
-      ];
-      const perm = [0, 1, 2, 3, 4, 5].sort(() => Math.random() - 0.5);
-      const rows = OPTIMAL_6P.map((tpl, idx) => ({
-        session_id: app.session.id,
-        match_number: idx + 1,
-        court_number: 1,
-        match_type: tpl.type,
-        team_a_name: tpl.t1.map(i => names[perm[i]]),
-        team_b_name: tpl.t2.map(i => names[perm[i]]),
-        rest_players: tpl.rest.map(i => names[perm[i]]),
-        score_team_a: 0, score_team_b: 0,
-        status: 'pending'
-      }));
-      await sb.from('matches').delete().eq('session_id', app.session.id);
-      await sb.from('matches').insert(rows);
-      await fetchSessionData();
-    }
-
-    function pickNextSmartMatch(existing) {
-      const n = app.players.length;
-      const all = Array.from({ length: n }, (_, i) => i);
-      const hist = analyzeHistory(existing);
-      const minTot = Math.min(...hist.tP), minDbl = Math.min(...hist.dP);
-      const eligS = all.filter(i => app.singlesAllowed[i] !== false);
-      const minSgl = eligS.length ? Math.min(...eligS.map(i => hist.sP[i])) : 0;
-
-      let bestS = null, bestSScore = -Infinity;
-      for (let i = 0; i < eligS.length; i++) {
-        for (let j = i + 1; j < eligS.length; j++) {
-          const p1 = eligS[i], p2 = eligS[j];
-          const n1 = app.players[p1].player_name, n2 = app.players[p2].player_name;
-          let sc = -(hist.sP[p1] - minSgl) * 600 - (hist.sP[p2] - minSgl) * 600 - (hist.tP[p1] - minTot) * 500 - (hist.tP[p2] - minTot) * 500;
-          if (playedSinglesLast(existing, n1)) sc -= 180;
-          if (playedSinglesLast(existing, n2)) sc -= 180;
-          if (getConsecutiveStreak(existing, n1) >= 2) sc -= 220;
-          if (getConsecutiveStreak(existing, n2) >= 2) sc -= 220;
-          if (hist.sOpp.has(pairKey(p1, p2))) sc -= 120;
-          sc += Math.random() * 5;
-          if (sc > bestSScore) { bestSScore = sc; bestS = [p1, p2]; }
-        }
-      }
-
-      let bestD = null, bestDScore = -Infinity;
-      for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) for (let c = b + 1; c < n; c++) for (let d = c + 1; d < n; d++) {
-        const four = [a, b, c, d];
-        [[[four[0], four[1]], [four[2], four[3]]], [[four[0], four[2]], [four[1], four[3]]], [[four[0], four[3]], [four[1], four[2]]]].forEach(([t1, t2]) => {
-          let sc = 0;
-          four.forEach(p => {
-            const nm = app.players[p].player_name;
-            sc -= (hist.tP[p] - minTot) * 550 + (hist.dP[p] - minDbl) * 450;
-            if (playedSinglesLast(existing, nm)) sc -= 160;
-            if (getConsecutiveStreak(existing, nm) >= 2) sc -= 200;
-          });
-          if (hist.dPart.has(pairKey(t1[0], t1[1]))) sc -= 90;
-          if (hist.dPart.has(pairKey(t2[0], t2[1]))) sc -= 90;
-          sc += Math.random() * 5;
-          if (sc > bestDScore) { bestDScore = sc; bestD = { t1, t2 }; }
-        });
-      }
-
-      const sCount = existing.filter(m => m.match_type === 'SINGLES').length;
-      const dCount = existing.filter(m => m.match_type === 'DOUBLES').length;
-      const chooseS = bestS && (!bestD || sCount < dCount * 2);
-
-      const nextNum = existing.length + 1;
-      if (chooseS) {
-        const rest = all.filter(i => !bestS.includes(i)).map(i => app.players[i].player_name);
-        return { session_id: app.session.id, match_number: nextNum, court_number: 1, match_type: 'SINGLES', team_a_name: [app.players[bestS[0]].player_name], team_b_name: [app.players[bestS[1]].player_name], rest_players: rest, score_team_a: 0, score_team_b: 0, status: 'pending' };
-      }
-      if (bestD) {
-        const act = new Set([...bestD.t1, ...bestD.t2]);
-        const rest = all.filter(i => !act.has(i)).map(i => app.players[i].player_name);
-        return { session_id: app.session.id, match_number: nextNum, court_number: 1, match_type: 'DOUBLES', team_a_name: bestD.t1.map(i => app.players[i].player_name), team_b_name: bestD.t2.map(i => app.players[i].player_name), rest_players: rest, score_team_a: 0, score_team_b: 0, status: 'pending' };
-      }
-      return null;
-    }
-
-    async function addDynamicNextMatch() {
-      if (!app.isHost) return showToast('Unlock Host dulu!');
-      const next = pickNextSmartMatch(app.matches);
-      if (!next) return showToast('Tidak ada kombinasi valid');
-      await sb.from('matches').insert([next]);
-      showToast(`Match #${next.match_number} (${next.match_type}) ditambahkan!`);
+    function handleToggleLockFinal(matchId) {
+      if (!app.session) return;
+      if (app.session.engine_type === 'hybrid') HybridEngine.toggleLockFinal(matchId);
+      else MabarEngine.toggleLockFinal(matchId);
     }
 
     async function removeLastUpcomingMatch() {
@@ -1054,37 +330,12 @@
       showToast('Match terakhir dihapus');
     }
 
-    async function rebalanceRemainingSchedule() {
-      if (!app.isHost) return showToast('Unlock Host dulu!');
-      const locked = app.matches.filter(m => m.status === 'finished' || m.status === 'ongoing');
-      if (!locked.length && app.session.engine_type === 'hybrid' && app.singlesAllowed.every(Boolean)) {
-        await generateHybridInitialSchedule();
-        return showToast('Schedule rebuilt: 2 Dbl + 2 Sgl & rest setelah Singles!');
-      }
-      const target = Math.max(9, app.matches.length);
-      const rebuilt = [...locked];
-      while (rebuilt.length < target) {
-        const next = pickNextSmartMatch(rebuilt);
-        if (!next) break;
-        rebuilt.push(next);
-      }
-      await sb.from('matches').delete().eq('session_id', app.session.id).eq('status', 'pending');
-      const toInsert = rebuilt.slice(locked.length).map((m, i) => ({ ...m, match_number: locked.length + i + 1 }));
-      if (toInsert.length) await sb.from('matches').insert(toInsert);
-      await fetchSessionData();
-      showToast('Upcoming matches berhasil di-reoptimize!');
-    }
-
-    // =========================================================
-    // 6. PLAYERS & SINGLES OPT-OUT
-    // =========================================================
     async function renamePlayer(idx, playerId, newName) {
       if (!app.isHost) return;
       const oldName = app.players[idx]?.player_name;
       const clean = newName.trim() || oldName;
       if (clean === oldName) return;
       await sb.from('session_players').update({ player_name: clean }).eq('id', playerId);
-      // Update existing matches references cleanly
       for (const m of app.matches) {
         const t1 = (m.team_a_name || []).map(x => x === oldName ? clean : x);
         const t2 = (m.team_b_name || []).map(x => x === oldName ? clean : x);
@@ -1100,7 +351,7 @@
       app.singlesAllowed[idx] = !(app.singlesAllowed[idx] !== false);
       saveLocalSinglesAllowed();
       renderPlayerInputs();
-      rebalanceRemainingSchedule();
+      HybridEngine.rebalanceUpcoming();
     }
 
     async function addExtraPlayerRow() {
@@ -1111,76 +362,28 @@
 
     function renderPlayerInputs() {
       const el = document.getElementById('player-inputs-container');
+      if (!el) return;
+      const isHybrid = app.session?.engine_type === 'hybrid';
       el.innerHTML = app.players.map((p, idx) => {
         const allowed = app.singlesAllowed[idx] !== false;
         return `
           <div class="flex items-center gap-2 bg-slate-50/70 p-2 rounded-2xl border border-slate-200/80">
             <span class="w-7 h-7 rounded-lg bg-club-900 text-champagne-300 font-mono text-xs font-extrabold flex items-center justify-center shrink-0">${idx + 1}</span>
-            <input type="text" value="${esc(p.player_name)}" ${app.isHost ? '' : 'disabled'}
-              onchange="renamePlayer(${idx}, '${p.id}', this.value)"
-              class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-900" />
-            ${app.session?.engine_type === 'hybrid' && app.isHost ? `
-              <button onclick="toggleSinglesAllowed(${idx})" class="px-2.5 py-2 rounded-xl text-[11px] font-extrabold shrink-0 cursor-pointer ${allowed ? 'bg-champagne-500 text-club-950' : 'bg-slate-200 text-slate-500'}">
-                ${allowed ? 'Singles ON' : 'Doubles Only'}
-              </button>` : ''}
+            <input type="text" value="${esc(p.player_name)}" ${app.isHost ? '' : 'disabled'} onchange="renamePlayer(${idx}, '${p.id}', this.value)" class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-900" />
+            ${isHybrid && app.isHost ? `<button onclick="toggleSinglesAllowed(${idx})" class="px-2.5 py-2 rounded-xl text-[11px] font-extrabold shrink-0 cursor-pointer ${allowed ? 'bg-champagne-500 text-club-950' : 'bg-slate-200 text-slate-500'}">${allowed ? 'Singles ON' : 'Doubles Only'}</button>` : ''}
           </div>`;
       }).join('');
     }
 
-    // =========================================================
-    // 7. SCORING (LOCKED 5G / 4G FOR HYBRID)
-    // =========================================================
-    async function adjustScore(matchId, team, delta) {
-      if (!app.isHost) return showToast('Unlock Host dulu!');
-      const m = app.matches.find(x => x.id === matchId);
-      if (!m || m.status === 'finished') return;
-      const isHybrid = app.session.engine_type === 'hybrid';
-      const maxG = isHybrid ? (m.match_type === 'SINGLES' ? RULES.singlesGamesTotal : RULES.doublesGamesTotal) : 99;
-      let s1 = m.score_team_a || 0, s2 = m.score_team_b || 0;
-      if (team === 'A') { s1 = Math.min(maxG, Math.max(0, s1 + delta)); if (isHybrid && s1 + s2 > maxG) s2 = Math.max(0, maxG - s1); }
-      else { s2 = Math.min(maxG, Math.max(0, s2 + delta)); if (isHybrid && s1 + s2 > maxG) s1 = Math.max(0, maxG - s2); }
-      const status = (s1 > 0 || s2 > 0) ? 'ongoing' : 'pending';
-      await sb.from('matches').update({ score_team_a: s1, score_team_b: s2, status }).eq('id', matchId);
-    }
-
-    async function toggleLockFinal(matchId) {
-      if (!app.isHost) return showToast('Unlock Host dulu!');
-      const m = app.matches.find(x => x.id === matchId);
-      if (!m) return;
-      const req = m.match_type === 'SINGLES' ? RULES.singlesGamesTotal : RULES.doublesGamesTotal;
-      if (m.status !== 'finished') {
-        if (app.session.engine_type === 'hybrid' && (m.score_team_a + m.score_team_b) !== req) {
-          return showToast(`${m.match_type} wajib Total ${req} Games (skrg: ${m.score_team_a + m.score_team_b})`);
-        }
-        await sb.from('matches').update({ status: 'finished' }).eq('id', matchId);
-        showToast(`Match #${m.match_number} locked Final!`);
-      } else {
-        const nextSt = (m.score_team_a > 0 || m.score_team_b > 0) ? 'ongoing' : 'pending';
-        await sb.from('matches').update({ status: nextSt }).eq('id', matchId);
-      }
-      await fetchSessionData();
-      await syncStandingsToSupabase();
-    }
-
-    async function syncStandingsToSupabase() {
-      const stats = computeSortedStandings();
-      await Promise.all(stats.map(s =>
-        sb.from('session_players').update({
-          played_count: s.totalPlayed, matches_won: s.won, point_diff: s.diff, points_earned: s.totalPts
-        }).eq('id', s.id)
-      ));
-    }
-
-    // =========================================================
-    // 8. RENDERERS (RUNDOWN, 12-COL LEADERBOARD, QUOTA)
-    // =========================================================
     function renderAll() {
       if (!app.session) return;
-      const used = computeUsedMinutes(app.matches);
-      document.getElementById('time-budget-display').textContent = `Est. ${used}m / ${RULES.totalMinutes}m`;
+      const isHybrid = app.session.engine_type === 'hybrid';
+      const used = HybridEngine.computeUsedMinutes(app.matches);
+      document.getElementById('time-budget-display').textContent = `Est. ${used}m / ${HYBRID_RULES.totalMinutes}m`;
       document.getElementById('round-count-pill').textContent = `${app.matches.length}M`;
+      document.getElementById('rebalance-btn')?.classList.toggle('hidden', !isHybrid);
       const last = app.matches[app.matches.length - 1];
-      document.getElementById('remove-cycle-btn').classList.toggle('hidden', !(app.isHost && last && last.status === 'pending' && app.matches.length > 1));
+      document.getElementById('remove-cycle-btn')?.classList.toggle('hidden', !(app.isHost && last && last.status === 'pending' && app.matches.length > 0));
       renderPlayerInputs();
       renderSchedule();
       renderLeaderboard();
@@ -1189,21 +392,23 @@
 
     function renderSchedule() {
       const container = document.getElementById('schedule-container');
+      if (!container || !app.session) return;
+      const isHybrid = app.session.engine_type === 'hybrid';
       const startTime = app.session.start_time || '19:00';
       const warmup = app.session.warmup_min || 8;
       const buffer = app.session.buffer_min || 4;
       let cursor = warmup, doneCount = 0;
 
-      const warmupCard = `
+      const warmupCard = isHybrid ? `
         <div class="px-4 py-2.5 rounded-2xl bg-champagne-100/80 border border-champagne-300/80 flex items-center justify-between text-xs">
           <div class="flex items-center gap-2 font-bold text-club-950"><i data-lucide="flame" class="w-4 h-4 text-champagne-500"></i><span>Court Warm-Up (${warmup} min)</span></div>
           <span class="font-mono font-bold text-club-900">${startTime} – ${formatClock(startTime, cursor)}</span>
-        </div>`;
+        </div>` : '';
 
       const blocks = app.matches.map((m, idx) => {
         if (m.status === 'finished') doneCount++;
         const isDbl = m.match_type === 'DOUBLES';
-        const dur = isDbl ? RULES.doublesDurationMin : RULES.singlesDurationMin;
+        const dur = isDbl ? HYBRID_RULES.doublesDurationMin : HYBRID_RULES.singlesDurationMin;
         const sClk = formatClock(startTime, cursor);
         const eClk = formatClock(startTime, cursor + dur);
         cursor += dur + buffer;
@@ -1214,13 +419,16 @@
         const t1 = (m.team_a_name || []).join(' & ');
         const t2 = (m.team_b_name || []).join(' & ');
         const rest = (m.rest_players || []).join(', ');
+        const badgeText = isHybrid
+          ? (isDbl ? 'Doubles • Total 5 Games' : 'Singles • Total 4 Games')
+          : `Court ${m.court_number || 1} • ${isDbl ? 'Double' : 'Single'} • Free Score`;
 
         const scoreBox = (team, val, isW) => (!app.isHost || isDone)
           ? `<div class="w-11 h-10 rounded-xl flex items-center justify-center font-mono text-lg font-extrabold border shrink-0 ${isW ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-slate-100 text-club-950 border-slate-200'}">${val}</div>`
           : `<div class="flex items-center bg-slate-100 rounded-xl p-1 border border-slate-200 shrink-0">
-              <button onclick="adjustScore('${m.id}','${team}',-1)" class="w-9 h-8 rounded-lg bg-white text-slate-700 font-extrabold cursor-pointer">-</button>
+              <button onclick="handleAdjustScore('${m.id}','${team}',-1)" class="w-9 h-8 rounded-lg bg-white text-slate-700 font-extrabold cursor-pointer">-</button>
               <span class="w-9 text-center font-mono text-base font-extrabold">${val}</span>
-              <button onclick="adjustScore('${m.id}','${team}',1)" class="w-9 h-8 rounded-lg bg-club-900 text-champagne-300 font-extrabold cursor-pointer">+</button>
+              <button onclick="handleAdjustScore('${m.id}','${team}',1)" class="w-9 h-8 rounded-lg bg-club-900 text-champagne-300 font-extrabold cursor-pointer">+</button>
             </div>`;
 
         return `
@@ -1228,10 +436,10 @@
             <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-slate-100">
               <div class="flex items-center gap-2">
                 <span class="w-6 h-6 rounded-lg bg-club-950 text-champagne-300 font-mono text-xs font-extrabold flex items-center justify-center">#${m.match_number}</span>
-                <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider ${isDbl ? 'bg-club-900 text-champagne-300' : 'bg-champagne-500 text-club-950'}">${isDbl ? 'Doubles • Total 5 Games' : 'Singles • Total 4 Games'}</span>
-                <span class="font-mono text-[11px] font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">${sClk}–${eClk}</span>
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider ${isDbl ? 'bg-club-900 text-champagne-300' : 'bg-champagne-500 text-club-950'}">${badgeText}</span>
+                ${isHybrid ? `<span class="font-mono text-[11px] font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">${sClk}–${eClk}</span>` : ''}
               </div>
-              ${app.isHost ? `<button onclick="toggleLockFinal('${m.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer ${isDone ? 'bg-emerald-600 text-white' : (isLive ? 'bg-amber-500 text-club-950' : 'bg-slate-100 text-slate-700')}"><i data-lucide="${isDone ? 'lock' : 'check-circle-2'}" class="w-3.5 h-3.5"></i><span>${isDone ? 'Final (Locked)' : 'Lock Final'}</span></button>`
+              ${app.isHost ? `<button onclick="handleToggleLockFinal('${m.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer ${isDone ? 'bg-emerald-600 text-white' : (isLive ? 'bg-amber-500 text-club-950' : 'bg-slate-100 text-slate-700')}"><i data-lucide="${isDone ? 'lock' : 'check-circle-2'}" class="w-3.5 h-3.5"></i><span>${isDone ? 'Final' : 'Lock Final'}</span></button>`
                 : `<span class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${isDone ? 'bg-emerald-100 text-emerald-800' : (isLive ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-500')}">${isDone ? 'Final' : (isLive ? 'Live' : 'Upcoming')}</span>`}
             </div>
             <div class="space-y-2">
@@ -1246,16 +454,17 @@
             </div>
             <div class="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
               <span>Resting: <strong class="text-slate-700">${esc(rest || '-')}</strong></span>
-              <span class="text-[10px] text-slate-400">Alt Serve • Sudden Death</span>
+              <span class="text-[10px] text-slate-400">${isHybrid ? 'Alt Serve • Sudden Death' : 'Skor Bebas / Unlimited'}</span>
             </div>
-          </div>
-          ${idx < app.matches.length - 1 ? `<div class="text-center text-[10px] font-semibold text-slate-400">Buffer &amp; Rotation (${buffer} min)</div>` : ''}`;
+          </div>`;
       });
 
-      container.innerHTML = warmupCard + blocks.join('');
+      container.innerHTML = app.matches.length
+        ? warmupCard + blocks.join('')
+        : `<div class="bg-white rounded-3xl p-8 text-center border border-stone-200 text-sm text-slate-500">Belum ada jadwal. Tambah pemain di tab <strong>Players</strong> lalu klik <strong>+ Generate Next</strong>.</div>`;
       document.getElementById('progress-summary-text').textContent = `${doneCount}/${app.matches.length} Final`;
-      document.getElementById('mobile-progress-text').textContent = `${doneCount}/${app.matches.length} Matches Final`;
-      lucide.createIcons();
+      document.getElementById('mobile-progress-text').textContent = `${doneCount}/${app.matches.length} Final`;
+      if (window.lucide) lucide.createIcons();
     }
 
     function computeSortedStandings() {
@@ -1266,7 +475,6 @@
         doublesPts: 0, singlesPts: 0, totalPts: 0, winRate: 0, rank: 1
       }));
       const byName = new Map(stats.map(s => [s.name, s]));
-
       app.matches.forEach(m => {
         if (m.status !== 'finished' && (m.score_team_a || 0) === 0 && (m.score_team_b || 0) === 0) return;
         const isDbl = m.match_type === 'DOUBLES';
@@ -1284,7 +492,6 @@
           if (s2 > s1) { s.won++; s.diff += d; } else if (s1 === s2) s.tie++; else { s.lost++; s.diff -= d; }
         });
       });
-
       stats.forEach(s => { s.winRate = s.totalPlayed ? Math.round(((s.won + s.tie * 0.5) / s.totalPlayed) * 1000) / 10 : 0; });
       stats.sort((a, b) => b.totalPts - a.totalPts || b.won - a.won || b.winRate - a.winRate || a.idx - b.idx);
       stats.forEach((s, i) => {
@@ -1296,6 +503,7 @@
 
     function renderLeaderboard() {
       const tbody = document.getElementById('leaderboard-body');
+      if (!tbody) return;
       tbody.innerHTML = computeSortedStandings().map(s => {
         const isL = s.rank === 1 && s.totalPlayed > 0;
         return `
@@ -1317,14 +525,18 @@
     }
 
     function renderFairness() {
-      const hist = analyzeHistory(app.matches);
+      const hist = HybridEngine.analyzeHistory(app.matches);
       const spread = hist.tP.length ? Math.max(...hist.tP) - Math.min(...hist.tP) : 0;
       const b = document.getElementById('equity-summary-badge');
-      b.textContent = `Max Match Spread: ${spread} (Target ≤ 1)`;
-      b.className = spread <= 1 ? 'px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 font-bold border border-emerald-200' : 'px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 font-bold border border-amber-200';
-      document.getElementById('fairness-grid').innerHTML = app.players.map((p, idx) => {
+      if (b) {
+        b.textContent = `Max Match Spread: ${spread}`;
+        b.className = spread <= 1 ? 'px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 font-bold border border-emerald-200' : 'px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 font-bold border border-amber-200';
+      }
+      const grid = document.getElementById('fairness-grid');
+      if (!grid) return;
+      grid.innerHTML = app.players.map((p, idx) => {
         const d = hist.dP[idx] || 0, s = hist.sP[idx] || 0, tot = hist.tP[idx] || 0, rest = app.matches.length - tot;
-        const streak = getConsecutiveStreak(app.matches, p.player_name);
+        const streak = HybridEngine.getConsecutiveStreak(app.matches, p.player_name);
         return `
           <div class="p-4 rounded-2xl border border-stone-200/90 bg-white space-y-3">
             <div class="flex items-center justify-between gap-2">
@@ -1335,120 +547,14 @@
               <div class="p-2 rounded-xl bg-slate-50"><div class="text-[9px] font-bold text-slate-400">DBL</div><div class="font-mono font-extrabold text-club-900">${d}</div></div>
               <div class="p-2 rounded-xl bg-slate-50"><div class="text-[9px] font-bold text-slate-400">SGL</div><div class="font-mono font-extrabold text-champagne-500">${s}</div></div>
               <div class="p-2 rounded-xl bg-slate-50"><div class="text-[9px] font-bold text-slate-400">REST</div><div class="font-mono font-extrabold text-slate-600">${rest}</div></div>
-              <div class="p-2 rounded-xl bg-slate-50"><div class="text-[9px] font-bold text-slate-400">STRK</div><div class="font-mono font-extrabold ${streak >= 2 ? 'text-rose-600' : 'text-emerald-700'}">${streak}/2</div></div>
+              <div class="p-2 rounded-xl bg-slate-50"><div class="text-[9px] font-bold text-slate-400">STRK</div><div class="font-mono font-extrabold ${streak >= 2 ? 'text-rose-600' : 'text-emerald-700'}">${streak}</div></div>
             </div>
           </div>`;
       }).join('');
     }
 
-    // =========================================================
-    // 9. TABS, SHARE & BROADCAST 9:16 STORY STUDIO
-    // =========================================================
-    function switchTab(name) {
-      app.activeTab = name;
-      ['schedule', 'leaderboard', 'fairness', 'roster'].forEach(t => {
-        document.getElementById(`tab-panel-${t}`).classList.toggle('hidden', t !== name);
-        const dt = document.getElementById(`tab-btn-${t}`);
-        const mb = document.getElementById(`mob-tab-${t}`);
-        if (t === name) {
-          dt.className = 'px-3.5 py-2 rounded-xl bg-club-900 text-white text-sm font-bold flex items-center gap-1.5 cursor-pointer';
-          mb.className = 'flex-1 py-1.5 rounded-xl bg-club-100/80 text-club-950 flex flex-col items-center gap-0.5 font-extrabold';
-        } else {
-          dt.className = 'px-3.5 py-2 rounded-xl text-slate-600 hover:bg-slate-100 text-sm font-bold flex items-center gap-1.5 cursor-pointer';
-          mb.className = 'flex-1 py-1.5 flex flex-col items-center gap-0.5 text-slate-400 font-semibold';
-        }
-      });
-    }
-
-    function copyRoomCode() { navigator.clipboard.writeText(app.session.room_code); showToast(`Kode ${app.session.room_code} disalin!`); }
-    function copyInviteLink() { navigator.clipboard.writeText(`https://kort.my.id/?code=${app.session.room_code}`); showToast('Invite link disalin!'); }
-    function copyWhatsApp() {
-      const sorted = computeSortedStandings();
-      const lines = [
-        `🎾 *${app.session.title.toUpperCase()}*`,
-        `🔑 Code: *${app.session.room_code}* | 🔗 https://kort.my.id/?code=${app.session.room_code}`,
-        `━━━━━━━━━━━━━━━━━━`,
-        `*LEADERBOARD (1 GAME = 1 PT)*`,
-        ...sorted.map(s => `#${s.rank} *${s.name}* — *${s.totalPts} pts* (${s.won}W-${s.lost}L-${s.tie}T | WR ${s.winRate.toFixed(0)}%)`),
-      ];
-      navigator.clipboard.writeText(lines.join('\n'));
-      showToast('Rekap disalin untuk WhatsApp!');
-    }
-
-    function drawRoundedRect(ctx, x, y, w, h, r) {
-      ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
-    }
-    function drawSlantedRect(ctx, x, y, w, h, slant, r) {
-      ctx.beginPath(); ctx.moveTo(x + slant + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w - 2, y + r);
-      ctx.lineTo(x + w - slant - r, y + h); ctx.quadraticCurveTo(x + w - slant, y + h, x + w - slant - r - 4, y + h);
-      ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x + 2, y + h - r); ctx.lineTo(x + slant, y + r); ctx.quadraticCurveTo(x + slant, y, x + slant + r, y); ctx.closePath();
-    }
-
-    function openStoryModal() { document.getElementById('story-modal').classList.remove('hidden'); document.getElementById('story-modal').classList.add('flex'); renderStoryCanvas(); }
-    function closeStoryModal() { document.getElementById('story-modal').classList.add('hidden'); document.getElementById('story-modal').classList.remove('flex'); }
-    function toggleStoryAccent() { app.storyAccentIdx = (app.storyAccentIdx + 1) % STORY_ACCENTS.length; renderStoryCanvas(); }
-    function handleStoryPhotoUpload(e) {
-      const f = e.target.files?.[0]; if (!f) return;
-      const r = new FileReader(); r.onload = ev => { const img = new Image(); img.onload = () => { app.storyPhoto = img; document.getElementById('story-remove-photo-btn').classList.remove('hidden'); renderStoryCanvas(); }; img.src = ev.target.result; }; r.readAsDataURL(f);
-    }
-    function removeStoryPhoto() { app.storyPhoto = null; document.getElementById('story-remove-photo-btn').classList.add('hidden'); renderStoryCanvas(); }
-
-    function renderStoryCanvas() {
-      const canvas = document.getElementById('story-canvas'); const ctx = canvas.getContext('2d');
-      const W = 1080, H = 1920; const acc = STORY_ACCENTS[app.storyAccentIdx];
-      ctx.clearRect(0, 0, W, H);
-      if (app.storyPhoto) {
-        const ratio = Math.max(W / app.storyPhoto.width, H / app.storyPhoto.height);
-        ctx.drawImage(app.storyPhoto, (W - app.storyPhoto.width * ratio) / 2, (H - app.storyPhoto.height * ratio) / 2, app.storyPhoto.width * ratio, app.storyPhoto.height * ratio);
-        const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(6,38,22,0.78)'); g.addColorStop(1, 'rgba(4,24,14,0.92)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-      } else {
-        const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0a3a22'); g.addColorStop(0.45, '#115935'); g.addColorStop(1, '#08301c'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-        ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(0, 1520); ctx.lineTo(W, 1790); ctx.stroke();
-      }
-      ctx.textAlign = 'left'; ctx.fillStyle = '#fff'; ctx.font = 'italic 900 94px "Plus Jakarta Sans", sans-serif'; ctx.fillText('FINAL', 335, 212);
-      drawSlantedRect(ctx, 275, 232, 690, 96, 22, 16); ctx.fillStyle = acc.primary; ctx.fill();
-      ctx.fillStyle = '#072416'; ctx.font = 'italic 900 84px "Plus Jakarta Sans", sans-serif'; ctx.fillText('STANDINGS', 308, 308);
-      ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.font = 'italic 800 30px "Plus Jakarta Sans", sans-serif'; ctx.fillText((app.session?.title || 'KORT HYBRID').toUpperCase().slice(0, 34), W / 2, 392);
-      ctx.fillStyle = acc.primary; ctx.font = '700 22px "Plus Jakarta Sans", sans-serif'; ctx.fillText('KORT.MY.ID  •  1 COURT HYBRID SERIES', W / 2, 434);
-
-      const tx = 56, tw = W - 112, hy = 480, hh = 68;
-      drawRoundedRect(ctx, tx, hy, tw, hh, 34); ctx.fillStyle = 'rgba(4,34,20,0.92)'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.stroke();
-      drawSlantedRect(ctx, tx + tw - 155, hy + 4, 151, hh - 8, 14, 28); ctx.fillStyle = acc.primary; ctx.fill();
-      const cols = { pos: tx + 58, player: tx + 135, d: tx + 430, s: tx + 505, mp: tx + 585, w: tx + 665, l: tx + 735, t: tx + 802, pts: tx + tw - 76 };
-      ctx.font = 'italic 800 26px "Plus Jakarta Sans", sans-serif'; ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
-      ctx.fillText('POS', cols.pos, hy + 44); ctx.textAlign = 'left'; ctx.fillText('PLAYER', cols.player, hy + 44); ctx.textAlign = 'center';
-      ctx.fillText('D', cols.d, hy + 44); ctx.fillText('S', cols.s, hy + 44); ctx.fillText('MP', cols.mp, hy + 44); ctx.fillText('W', cols.w, hy + 44); ctx.fillText('L', cols.l, hy + 44); ctx.fillText('T', cols.t, hy + 44);
-      ctx.fillStyle = '#072416'; ctx.fillText('PTS', cols.pts, hy + 44);
-
-      computeSortedStandings().slice(0, 7).forEach((p, idx) => {
-        const ry = hy + hh + 22 + idx * 120;
-        drawRoundedRect(ctx, tx, ry, tw, 104, 24); ctx.fillStyle = 'rgba(255,255,255,0.96)'; ctx.fill();
-        drawSlantedRect(ctx, tx + 6, ry + 6, 102, 92, 12, 18);
-        ctx.fillStyle = p.rank === 1 ? '#f59e0b' : (p.rank === 2 ? '#94a3b8' : (p.rank === 3 ? '#b45309' : '#e2e8f0')); ctx.fill();
-        ctx.textAlign = 'center'; ctx.fillStyle = p.rank <= 3 ? '#fff' : '#0f172a'; ctx.font = 'italic 900 44px "Plus Jakarta Sans", sans-serif'; ctx.fillText(`${p.rank}`, tx + 57, ry + 68);
-        ctx.textAlign = 'left'; ctx.fillStyle = '#072416'; ctx.font = 'italic 800 42px "Plus Jakarta Sans", sans-serif'; ctx.fillText(p.name.slice(0, 12), cols.player, ry + 67);
-        ctx.textAlign = 'center'; ctx.fillStyle = '#0f172a'; ctx.font = 'italic 700 36px "Plus Jakarta Sans", sans-serif';
-        ctx.fillText(`${p.doublesPlayed}`, cols.d, ry + 65); ctx.fillText(`${p.singlesPlayed}`, cols.s, ry + 65); ctx.fillText(`${p.totalPlayed}`, cols.mp, ry + 65);
-        ctx.fillText(`${p.won}`, cols.w, ry + 65); ctx.fillText(`${p.lost}`, cols.l, ry + 65); ctx.fillText(`${p.tie}`, cols.t, ry + 65);
-        drawSlantedRect(ctx, tx + tw - 150, ry + 6, 144, 92, 14, 18); ctx.fillStyle = '#0a4226'; ctx.fill();
-        ctx.fillStyle = acc.primary; ctx.font = 'italic 900 48px "Plus Jakarta Sans", sans-serif'; ctx.fillText(`${p.totalPts}`, cols.pts, ry + 70);
-      });
-
-      ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.font = 'italic 700 24px "Plus Jakarta Sans", sans-serif'; ctx.fillText('—   TWO FORMATS. ONE GAME.   —', W / 2, 1685);
-      ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.font = '600 22px "Plus Jakarta Sans", sans-serif'; ctx.fillText(`SESSION ${app.session?.room_code || ''}  •  KORT.MY.ID  •  @anggahenfer`, W / 2, 1735);
-    }
-
-    function downloadStoryImage() { const a = document.createElement('a'); a.download = `KORT-${app.session?.room_code}.png`; a.href = document.getElementById('story-canvas').toDataURL('image/png'); a.click(); showToast('HD 9:16 PNG disimpan!'); }
-    async function shareStoryImage() {
-      document.getElementById('story-canvas').toBlob(async blob => {
-        const f = new File([blob], `KORT-${app.session?.room_code}.png`, { type: 'image/png' });
-        if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f], title: app.session?.title });
-        else downloadStoryImage();
-      }, 'image/png');
-    }
-
     window.addEventListener('DOMContentLoaded', () => {
-      lucide.createIcons();
+      if (window.lucide) lucide.createIcons();
       switchTab('schedule');
       const code = new URLSearchParams(window.location.search).get('code');
       if (code) joinByCode(code);

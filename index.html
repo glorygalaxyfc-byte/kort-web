@@ -79,6 +79,13 @@
         <button onclick="closeStoryModal()" class="w-9 h-9 rounded-full bg-white/10 text-white flex items-center justify-center cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <div class="p-4 sm:p-5 space-y-4">
+        <!-- TEMPLATE SWITCHER -->
+        <div class="grid grid-cols-4 gap-1.5 bg-slate-100 p-1 rounded-xl">
+          <button onclick="setStoryTemplate('standings')" data-st="standings" class="st-btn py-1.5 rounded-lg text-[10px] font-extrabold bg-club-950 text-champagne-300 cursor-pointer">Standings</button>
+          <button onclick="setStoryTemplate('mvp')" data-st="mvp" class="st-btn py-1.5 rounded-lg text-[10px] font-bold text-slate-600 cursor-pointer">MVP</button>
+          <button onclick="setStoryTemplate('podium')" data-st="podium" class="st-btn py-1.5 rounded-lg text-[10px] font-bold text-slate-600 cursor-pointer">Podium</button>
+          <button onclick="setStoryTemplate('recap')" data-st="recap" class="st-btn py-1.5 rounded-lg text-[10px] font-bold text-slate-600 cursor-pointer">Recap</button>
+        </div>
         <div class="relative mx-auto w-[235px] sm:w-[255px] aspect-[9/16] rounded-2xl overflow-hidden shadow-xl border border-stone-300 bg-club-950">
           <canvas id="story-canvas" width="1080" height="1920" class="w-full h-full object-cover block"></canvas>
         </div>

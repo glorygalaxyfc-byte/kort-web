@@ -475,7 +475,7 @@ function renderStoryCanvas() {
         ctx.fillStyle = p.rank === 1 ? acc.primary : '#cbd5e1'; ctx.fill();
 
         ctx.textAlign = 'center'; ctx.fillStyle = '#061b47';
-        ctx.font = 'italic 900 30px "Plus Jakarta Sans", sans-serif';
+        ctx.font = 'italic 900 36px "Plus Jakarta Sans", sans-serif';
         ctx.fillText(`#${p.rank}`, tx + 49, ry + 61);
 
         ctx.textAlign = 'left'; ctx.font = 'italic 800 34px "Plus Jakarta Sans", sans-serif';
@@ -495,7 +495,7 @@ function renderStoryCanvas() {
 
         drawSlantedRect(ctx, cols.wr - 46, ry + 8, 92, 82, 10, 16);
         ctx.fillStyle = '#0d3b8c'; ctx.fill();
-        ctx.fillStyle = '#fff'; ctx.font = 'italic 800 24px "Plus Jakarta Sans", sans-serif';
+        ctx.fillStyle = '#fff'; ctx.font = 'italic 800 20px "Plus Jakarta Sans", sans-serif';
         ctx.fillText(`${p.winRate.toFixed(1)}%`, cols.wr, ry + 57);
       });
     }

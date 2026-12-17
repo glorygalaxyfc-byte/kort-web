@@ -216,16 +216,13 @@ function drawStoryBackground(ctx, W, H, acc) {
 function drawStoryHeader(ctx, W, acc, word1, word2, tagline) {
   ctx.save();
 
-  // Left brand mark (Custom Community Logo OR default KORT text)
+  // Left brand mark (Custom Community Logo OR default KORT K-Logo)
   const logoBoxX = 56;
   const logoBoxY = 122;
   const logoBoxW = 166;
   const logoBoxH = 166;
 
   if (app.storyLogo) {
-    // Rounded white card behind logo so JPG/PNG both look clean
-    
-
     const pad = 0;
     const maxW = logoBoxW - pad * 2;
     const maxH = logoBoxH - pad * 2;
@@ -236,13 +233,32 @@ function drawStoryHeader(ctx, W, acc, word1, word2, tagline) {
     const dy = logoBoxY + (logoBoxH - dh) / 2;
     ctx.drawImage(app.storyLogo, dx, dy, dw, dh);
   } else {
-    ctx.textAlign = 'left';
-    ctx.fillStyle = '#fff';
-    ctx.font = '900 50px "Plus Jakarta Sans", sans-serif';
-    ctx.fillText('KORT', 62, 198);
-    ctx.fillStyle = acc.primary;
-    ctx.font = '700 21px "Plus Jakarta Sans", sans-serif';
-    ctx.fillText((app.session?.sport_type || 'TENNIS').toUpperCase(), 64, 232);
+    // Default KORT Official Logo image
+    if (!window._kortDefaultLogoImg) {
+      window._kortDefaultLogoImg = new Image();
+      window._kortDefaultLogoImg.src = './logo-kort.png';
+      window._kortDefaultLogoImg.onload = () => { renderStoryCanvas(); };
+    }
+    
+    if (window._kortDefaultLogoImg.complete && window._kortDefaultLogoImg.naturalWidth !== 0) {
+      const maxW = logoBoxW;
+      const maxH = logoBoxH;
+      const scale = Math.min(maxW / window._kortDefaultLogoImg.width, maxH / window._kortDefaultLogoImg.height);
+      const dw = window._kortDefaultLogoImg.width * scale;
+      const dh = window._kortDefaultLogoImg.height * scale;
+      const dx = logoBoxX + (logoBoxW - dw) / 2;
+      const dy = logoBoxY + (logoBoxH - dh) / 2;
+      ctx.drawImage(window._kortDefaultLogoImg, dx, dy, dw, dh);
+    } else {
+      // Fallback text if image loading
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#fff';
+      ctx.font = '900 50px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('KORT', 62, 198);
+      ctx.fillStyle = acc.primary;
+      ctx.font = '700 21px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText((app.session?.sport_type || 'TENNIS').toUpperCase(), 64, 232);
+    }
   }
 
   // Vertical divider

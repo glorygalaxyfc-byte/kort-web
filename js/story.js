@@ -386,7 +386,7 @@ function renderStoryCanvas() {
       ctx.fillStyle = 'rgba(255,255,255,0.96)'; ctx.fill();
       ctx.textAlign = 'left';
       ctx.fillStyle = '#64748b';
-      ctx.font = '800 24px "Plus Jakarta Sans", sans-serif';
+      ctx.font = '800 20px "Plus Jakarta Sans", sans-serif';
       ctx.fillText(c.title, 128, cy + 72);
       ctx.fillStyle = '#061b47';
       ctx.font = 'italic 900 72px "Plus Jakarta Sans", sans-serif';

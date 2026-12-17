@@ -91,7 +91,11 @@
         </div>
         <div class="grid grid-cols-2 gap-2.5">
           <label class="py-2.5 px-3 rounded-xl bg-slate-100 text-club-950 text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer">
-            <i data-lucide="image-plus" class="w-4 h-4 text-club-800"></i><span>Add Photo</span>
+            <i data-lucide="image-plus" class="w-4 h-4 text-club-800"></i><span>Add Photo</span> <label class="py-2.5 px-3 rounded-xl bg-slate-100 text-club-950 text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer">
+            <i data-lucide="shield-plus" class="w-4 h-4 text-club-800"></i><span>Add Logo</span>
+            <input type="file" id="story-logo-input" accept="image/*" onchange="handleStoryLogoUpload(event)" class="hidden" />
+          </label>
+          <button id="story-remove-logo-btn" onclick="removeStoryLogo()" class="hidden py-2.5 px-3 rounded-xl bg-rose-50 text-rose-700 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i><span>Reset Logo</span></button>
             <input type="file" id="story-photo-input" accept="image/*" onchange="handleStoryPhotoUpload(event)" class="hidden" />
           </label>
           <button id="story-remove-photo-btn" onclick="removeStoryPhoto()" class="hidden py-2.5 px-3 rounded-xl bg-rose-50 text-rose-700 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i><span>Reset</span></button>

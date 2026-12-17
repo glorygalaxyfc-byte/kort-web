@@ -475,7 +475,7 @@ function renderStoryCanvas() {
         ctx.fillStyle = p.rank === 1 ? acc.primary : '#cbd5e1'; ctx.fill();
 
         ctx.textAlign = 'center'; ctx.fillStyle = '#061b47';
-        ctx.font = 'italic 900 34px "Plus Jakarta Sans", sans-serif';
+        ctx.font = 'italic 900 30px "Plus Jakarta Sans", sans-serif';
         ctx.fillText(`#${p.rank}`, tx + 49, ry + 61);
 
         ctx.textAlign = 'left'; ctx.font = 'italic 800 34px "Plus Jakarta Sans", sans-serif';

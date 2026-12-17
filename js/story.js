@@ -5,7 +5,7 @@
 
 const STORY_ACCENTS = [
   { name: "KORT Emerald & Gold", bgTop: "#062418", bgMid: "#0d4a31", bgBot: "#04160f", primary: "#facc15", pillBg: "#072d1e" },
-  { name: "Broadcast Blue & Gold", bgTop: "#0a2a6b", bgMid: "#0d47a1", bgBot: "#061b47", primary: "#facc15", pillBg: "#0a2e73" },
+  { name: "Broadcast Blue & Gold", bgTop: "#0a2a6b", bgMid: "#0d47a1", bgBot: "#062418", primary: "#facc15", pillBg: "#0a2e73" },
   { name: "Clay Terracotta", bgTop: "#4a1c10", bgMid: "#7c2d12", bgBot: "#2c0f08", primary: "#fde047", pillBg: "#5c210e" }
 ];
 
@@ -262,7 +262,7 @@ function drawStoryHeader(ctx, W, acc, word1, word2, tagline) {
   drawSlantedRect(ctx, 282, 206, 738, 86, 20, 16);
   ctx.fillStyle = acc.primary;
   ctx.fill();
-  ctx.fillStyle = '#061b47';
+  ctx.fillStyle = '#062418';
   ctx.font = 'italic 900 62px "Plus Jakarta Sans", sans-serif';
   ctx.fillText(word2, 324, 271);
 
@@ -286,7 +286,7 @@ function drawStoryHeader(ctx, W, acc, word1, word2, tagline) {
 function drawFooterStats(ctx, W, acc) {
   const y = 1525, x = 56, w = W - 112, h = 190;
   drawRoundedRect(ctx, x, y, w, h, 36);
-  ctx.fillStyle = 'rgba(4, 24, 68, 0.78)';
+  ctx.fillStyle = 'rgba(6, 36, 24, 0.85)';
   ctx.fill();
   ctx.lineWidth = 3;
   ctx.strokeStyle = acc.primary;
@@ -345,12 +345,12 @@ function renderStoryCanvas() {
 
       drawSlantedRect(ctx, W / 2 - 170, 540, 340, 68, 16, 16);
       ctx.fillStyle = acc.primary; ctx.fill();
-      ctx.textAlign = 'center'; ctx.fillStyle = '#061b47';
+      ctx.textAlign = 'center'; ctx.fillStyle = '#062418';
       ctx.font = 'italic 900 34px "Plus Jakarta Sans", sans-serif';
       const title = mvp.lost === 0 && mvp.won > 0 ? 'UNBEATEN MVP' : 'TOP PERFORMER';
       ctx.fillText(title, W / 2, 586);
 
-      ctx.fillStyle = '#061b47';
+      ctx.fillStyle = '#062418';
       ctx.font = 'italic 900 96px "Plus Jakarta Sans", sans-serif';
       ctx.fillText(mvp.name.toUpperCase().slice(0, 12), W / 2, 745);
 
@@ -393,11 +393,11 @@ function renderStoryCanvas() {
       ctx.fillStyle = 'rgba(255,255,255,0.96)'; ctx.fill();
       drawSlantedRect(ctx, sl.x + 65, sl.y - 36, 150, 72, 14, 16);
       ctx.fillStyle = sl.color; ctx.fill();
-      ctx.textAlign = 'center'; ctx.fillStyle = '#061b47';
+      ctx.textAlign = 'center'; ctx.fillStyle = '#062418';
       ctx.font = 'italic 900 40px "Plus Jakarta Sans", sans-serif';
       ctx.fillText(sl.badge, sl.x + sl.w / 2, sl.y + 14);
 
-      ctx.fillStyle = '#061b47';
+      ctx.fillStyle = '#062418';
       ctx.font = 'italic 900 40px "Plus Jakarta Sans", sans-serif';
       ctx.fillText(p.name.slice(0, 10), sl.x + sl.w / 2, sl.y + 135);
 
@@ -437,7 +437,7 @@ function renderStoryCanvas() {
       ctx.fillStyle = '#64748b';
       ctx.font = '800 20px "Plus Jakarta Sans", sans-serif';
       ctx.fillText(c.title, 128, cy + 72);
-      ctx.fillStyle = '#061b47';
+      ctx.fillStyle = '#062418';
       ctx.font = 'italic 900 72px "Plus Jakarta Sans", sans-serif';
       ctx.fillText(c.val.slice(0, 14), 128, cy + 168);
       ctx.fillStyle = '#0f766e';
@@ -451,7 +451,7 @@ function renderStoryCanvas() {
     const tx = 44, tw = W - 88, hy = 465, hh = 74;
 
     drawRoundedRect(ctx, tx, hy, tw, hh, 30);
-    ctx.fillStyle = 'rgba(4, 24, 68, 0.9)'; ctx.fill();
+    ctx.fillStyle = acc.pillBg; ctx.fill();
     ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.stroke();
 
     ctx.font = 'italic 800 21px "Plus Jakarta Sans", sans-serif';
@@ -475,7 +475,7 @@ function renderStoryCanvas() {
         drawSlantedRect(ctx, tx + 6, ry + 6, 86, 86, 12, 22);
         ctx.fillStyle = p.rank === 1 ? acc.primary : '#cbd5e1'; ctx.fill();
 
-        ctx.textAlign = 'center'; ctx.fillStyle = '#061b47';
+        ctx.textAlign = 'center'; ctx.fillStyle = '#062418';
         ctx.font = 'italic 900 34px "Plus Jakarta Sans", sans-serif';
         ctx.fillText(`#${p.rank}`, tx + 49, ry + 61);
 
@@ -523,7 +523,7 @@ function renderStoryCanvas() {
         drawSlantedRect(ctx, tx + 6, ry + 6, 86, 86, 12, 22);
         ctx.fillStyle = p.rank === 1 ? acc.primary : '#cbd5e1'; ctx.fill();
 
-        ctx.textAlign = 'center'; ctx.fillStyle = '#061b47';
+        ctx.textAlign = 'center'; ctx.fillStyle = '#062418';
         ctx.font = 'italic 900 36px "Plus Jakarta Sans", sans-serif';
         ctx.fillText(`#${p.rank}`, tx + 49, ry + 61);
 

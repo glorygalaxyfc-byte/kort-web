@@ -90,6 +90,30 @@ function removeStoryPhoto() {
   renderStoryCanvas();
 }
 
+function removeWhiteBgFromImage(img) {
+  const c = document.createElement('canvas');
+  c.width = img.width;
+  c.height = img.height;
+  const ctx = c.getContext('2d');
+  ctx.drawImage(img, 0, 0);
+
+  const imgData = ctx.getImageData(0, 0, c.width, c.height);
+  const d = imgData.data;
+
+  // Threshold putih (makin kecil angkanya, makin agresif ngapus abu-abu terang)
+  const threshold = 235;
+
+  for (let i = 0; i < d.length; i += 4) {
+    const r = d[i], g = d[i + 1], b = d[i + 2];
+    if (r >= threshold && g >= threshold && b >= threshold) {
+      d[i + 3] = 0; // jadikan transparan
+    }
+  }
+
+  ctx.putImageData(imgData, 0, 0);
+  return c;
+}
+
 function handleStoryLogoUpload(e) {
   const f = e.target.files?.[0];
   if (!f) return;
@@ -97,10 +121,10 @@ function handleStoryLogoUpload(e) {
   r.onload = ev => {
     const img = new Image();
     img.onload = () => {
-      app.storyLogo = img;
+      app.storyLogo = removeWhiteBgFromImage(img);
       document.getElementById('story-remove-logo-btn')?.classList.remove('hidden');
       renderStoryCanvas();
-      showToast('Logo komunitas terpasang!');
+      showToast('Logo dipasang (auto-transparent)!');
     };
     img.src = ev.target.result;
   };
@@ -173,11 +197,9 @@ function drawStoryHeader(ctx, W, acc, word1, word2, tagline) {
 
   if (app.storyLogo) {
     // Rounded white card behind logo so JPG/PNG both look clean
-    drawRoundedRect(ctx, logoBoxX, logoBoxY, logoBoxW, logoBoxH, 28);
-    ctx.fillStyle = 'rgba(255,255,255,0.96)';
-    ctx.fill();
+    
 
-    const pad = 16;
+    const pad = 0;
     const maxW = logoBoxW - pad * 2;
     const maxH = logoBoxH - pad * 2;
     const scale = Math.min(maxW / app.storyLogo.width, maxH / app.storyLogo.height);

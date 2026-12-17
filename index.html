@@ -219,44 +219,28 @@
   <!-- VIEW 2: ACTIVE WORKSPACE -->
   <div id="app-view" class="hidden min-h-screen flex-col pb-24 sm:pb-8">
     <header class="court-bg text-white border-b border-champagne-500/25 sticky top-0 z-30 shadow-md">
-        <div class="max-w-6xl mx-auto px-3.5 sm:px-6 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
-          <!-- BARIS 1: Back + Logo + Title + Room Code -->
-          <div class="flex items-center justify-between gap-2 w-full sm:w-auto min-w-0">
-            <div class="flex items-center gap-2.5 min-w-0 flex-1">
-              <button onclick="returnToLobby()" class="w-9 h-9 rounded-xl bg-white/10 text-champagne-300 flex items-center justify-center shrink-0 cursor-pointer hover:bg-white/20 transition" title="Kembali ke Lobby">
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="m12 19-7-7 7-7"/>
-                  <path d="M19 12H5"/>
-                </svg>
-              </button>
-              <img src="./logo-kort.png" alt="KORT Logo" class="w-8 h-8 object-contain shrink-0">
-              <div class="min-w-0 flex-1">
-                <h1 id="hdr-title" class="font-serif text-base sm:text-xl font-bold truncate leading-tight">KORT</h1>
-                <div id="hdr-meta" class="text-[11px] sm:text-xs text-white/75 truncate"></div>
-              </div>
-            </div>
-            <button onclick="copyRoomCode()" class="px-2.5 py-1.5 rounded-xl bg-club-900 border border-champagne-500/40 font-mono text-xs font-extrabold text-champagne-300 flex items-center gap-1.5 shrink-0 cursor-pointer whitespace-nowrap">
-              <span id="hdr-room-code">------</span>
+      <div class="max-w-6xl mx-auto px-3.5 sm:px-6 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div class="flex items-center justify-between gap-2 min-w-0">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <button onclick="returnToLobby()" class="w-9 h-9 rounded-xl bg-white/10 text-champagne-300 flex items-center justify-center shrink-0 cursor-pointer hover:bg-white/20 transition" title="Kembali ke Lobby">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m12 19-7-7 7-7"/>
+                <path d="M19 12H5"/>
+              </svg>
             </button>
+            <img src="./logo-kort.png" alt="KORT Logo" class="w-8 h-8 object-contain shrink-0">
+            <div class="min-w-0"><h1 id="hdr-title" class="font-serif text-lg sm:text-xl font-bold truncate leading-tight">KORT</h1><div id="hdr-meta"...></div>
           </div>
-
-          <!-- BARIS 2: Action Buttons (Full width di HP, kanan di Desktop) -->
-          <div class="flex items-center gap-1.5 sm:gap-2 w-full sm:w-auto">
-            <button onclick="openHostModal()" id="btn-host-toggle" class="flex-1 sm:flex-initial justify-center px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-champagne-300 text-[11px] sm:text-xs font-bold flex items-center gap-1 cursor-pointer whitespace-nowrap">
-              Host Active
-            </button>
-            <button onclick="copyInviteLink()" class="flex-1 sm:flex-initial justify-center px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-white text-[11px] sm:text-xs font-bold flex items-center gap-1 cursor-pointer whitespace-nowrap">
-              Invite
-            </button>
-            <button onclick="openStoryModal()" class="flex-1 sm:flex-initial justify-center px-2.5 sm:px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-[11px] sm:text-xs font-bold flex items-center gap-1 cursor-pointer whitespace-nowrap">
-              Story
-            </button>
-            <button onclick="copyWhatsApp()" class="flex-1 sm:flex-initial justify-center px-2.5 sm:px-3 py-1.5 rounded-xl bg-champagne-500 text-club-950 text-[11px] sm:text-xs font-extrabold flex items-center gap-1 cursor-pointer whitespace-nowrap">
-              WA
-            </button>
-          </div>
+          <button onclick="copyRoomCode()" class="px-2.5 py-1.5 rounded-xl bg-club-900 border border-champagne-500/40 font-mono text-xs font-extrabold text-champagne-300 flex items-center gap-1.5 cursor-pointer"><span id="hdr-code">------</span><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
         </div>
-      </header>
+        <div class="flex items-center gap-2">
+          <button onclick="openHostModal()" class="flex-1 sm:flex-initial justify-center px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-champagne-300 text-xs font-bold flex items-center gap-1.5 cursor-pointer"><i id="host-lock-icon" data-lucide="lock" class="w-3.5 h-3.5"></i><span id="host-badge-text">Unlock Host</span></button>
+          <button onclick="copyInviteLink()" class="flex-1 sm:flex-initial justify-center px-3 py-1.5 rounded-xl bg-white/10 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"><i data-lucide="link" class="w-3.5 h-3.5"></i><span>Invite</span></button>
+          <button onclick="openStoryModal()" class="flex-1 sm:flex-initial justify-center px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-bold flex items-center gap-1.5 cursor-pointer"><i data-lucide="camera" class="w-3.5 h-3.5"></i><span>Story</span></button>
+          <button onclick="copyWhatsApp()" class="flex-1 sm:flex-initial justify-center px-3 py-1.5 rounded-xl bg-champagne-500 text-club-950 text-xs font-extrabold flex items-center gap-1.5 cursor-pointer"><i data-lucide="share-2" class="w-3.5 h-3.5"></i><span>WA</span></button>
+        </div>
+      </div>
+    </header>
     <div id="host-info-banner" class="hidden bg-emerald-950 text-emerald-200 border-b border-emerald-800/60 px-4 py-1.5 text-center text-[11px]">
       Host Mode Aktif • Room: <strong id="banner-room" class="font-mono text-white">------</strong> • Host Token: <strong id="banner-token" class="font-mono text-champagne-300">------</strong>
     </div>

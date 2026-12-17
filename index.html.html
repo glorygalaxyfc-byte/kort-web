@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>KORT — Community Sports Ecosystem</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="KORT" />
+  <meta name="theme-color" content="#071c15" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            serif: ['"Cormorant Garamond"', 'serif'],
+          },
+          colors: {
+            club: {
+              950: '#071c15',
+              900: '#0d2e23',
+              800: '#134232',
+              100: '#e6f0ec',
+              50: '#f4f8f6',
+            },
+            champagne: {
+              500: '#c5a059',
+              400: '#d6b676',
+              300: '#e5ce9e',
+              100: '#f9f3e6',
+              50: '#fcf9f2',
+            },
+            brand: {
+              orange: '#FC4C02',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { background-color: #f6f5f0; color: #141c19; }
+    .court-bg {
+      background-color: #071c15;
+      background-image:
+        radial-gradient(circle at 80% 10%, rgba(197, 160, 89, 0.16) 0%, transparent 45%),
+        linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 40px 40px, 40px 40px;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @media screen and (max-width: 768px) { input, select { font-size: 16px !important; } }
+    .safe-bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-champagne-300 selection:text-club-950">
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-20 sm:bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-club-950 text-white px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2.5 border border-champagne-500/40">
+      <i data-lucide="check-circle-2" class="w-4 h-4 text-champagne-400 shrink-0"></i>
+      <span id="toast-message" class="text-xs sm:text-sm font-semibold">Done</span>
+    </div>
+  </div>
+
+  <!-- MODAL: RECLAIM / UNLOCK HOST -->
+  <div id="host-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-club-950/80 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl max-w-xs w-full p-6 shadow-2xl border border-champagne-300 space-y-4">
+      <div class="text-center space-y-1">
+        <span class="text-[10px] font-extrabold uppercase tracking-[0.2em] text-champagne-500">Host Verification</span>
+        <h3 class="font-serif text-2xl font-bold text-club-950">Enter Host Token</h3>
+        <p class="text-xs text-slate-500">Masukkan 6-digit Host Token untuk membuka akses edit skor &amp; jadwal.</p>
+      </div>
+      <input type="text" id="host-token-input" maxlength="6" placeholder="XXXXXX"
+        class="w-full px-4 py-3.5 rounded-xl border border-slate-300 text-center font-mono text-xl font-extrabold uppercase tracking-[0.3em] text-club-950 focus:outline-none focus:ring-2 focus:ring-club-900" />
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="closeHostModal()" class="py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer">Batal</button>
+        <button onclick="verifyHostToken()" class="py-3 rounded-xl bg-club-950 hover:bg-club-800 text-champagne-300 text-xs font-extrabold cursor-pointer">Unlock</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: EDIT SKOR -->
+  <div id="edit-score-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-club-950/80 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-champagne-300 space-y-4">
+      <div class="text-center">
+        <span class="text-[10px] font-extrabold uppercase tracking-[0.2em] text-champagne-500">Edit Match Score</span>
+        <h3 id="edit-modal-title" class="font-serif text-2xl font-bold text-club-950">Partai #1</h3>
+      </div>
+      <div class="grid grid-cols-2 gap-3 text-center">
+        <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200">
+          <div id="edit-team-a-label" class="text-xs font-bold text-slate-700 mb-2 truncate">Tim A</div>
+          <input type="number" id="edit-score-a" min="0" class="w-full py-2 text-center font-mono text-2xl font-extrabold rounded-xl border border-slate-300 bg-white" />
+        </div>
+        <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200">
+          <div id="edit-team-b-label" class="text-xs font-bold text-slate-700 mb-2 truncate">Tim B</div>
+          <input type="number" id="edit-score-b" min="0" class="w-full py-2 text-center font-mono text-2xl font-extrabold rounded-xl border border-slate-300 bg-white" />
+        </div>
+      </div>
+      <div class="space-y-2">
+        <button onclick="saveEditedScore('finished')" class="w-full py-3 rounded-xl bg-club-950 text-champagne-300 text-xs font-extrabold cursor-pointer">Simpan &amp; Lock Final</button>
+        <button onclick="saveEditedScore('ongoing')" class="w-full py-2.5 rounded-xl bg-amber-100 text-amber-800 text-xs font-bold cursor-pointer">Simpan &amp; Set Live</button>
+        <button onclick="closeEditScoreModal()" class="w-full py-2.5 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold cursor-pointer">Batal</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: STORY CARD 9:16 -->
+  <div id="story-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-club-950/85 backdrop-blur-sm p-3 sm:p-5 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-champagne-300/60 overflow-hidden my-auto">
+      <div class="px-5 py-4 bg-club-950 text-white flex items-center justify-between border-b border-champagne-500/30">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-champagne-400">KORT Story Studio</span>
+          <h3 class="font-serif text-xl font-bold text-white leading-tight">9:16 Matchday Recap</h3>
+        </div>
+        <button onclick="closeStoryModal()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-4 sm:p-5 space-y-4">
+        <div class="relative mx-auto w-[235px] sm:w-[255px] aspect-[9/16] rounded-2xl overflow-hidden shadow-xl border border-stone-300 bg-club-950">
+          <canvas id="story-canvas" width="1080" height="1920" class="w-full h-full object-cover block"></canvas>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <label class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-club-950 text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer">
+            <i data-lucide="image-plus" class="w-4 h-4"></i>
+            <span id="story-photo-label">Foto Lapangan</span>
+            <input type="file" id="story-photo-input" accept="image/*" onchange="handleStoryPhotoUpload(event)" class="hidden" />
+          </label>
+          <button onclick="toggleStoryTheme()" class="py-2.5 px-3 rounded-xl bg-champagne-100 hover:bg-champagne-300/60 text-club-950 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
+            <i data-lucide="palette" class="w-3.5 h-3.5"></i>
+            <span>Ganti Tema</span>
+          </button>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="downloadStoryImage()" class="py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer">
+            <i data-lucide="download" class="w-4 h-4"></i><span>Save PNG</span>
+          </button>
+          <button onclick="shareStoryImage()" class="py-3 px-4 rounded-xl bg-champagne-500 hover:bg-champagne-400 text-club-950 text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer">
+            <i data-lucide="share-2" class="w-4 h-4"></i><span>Share IG</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       VIEW 1: LANDING LOBBY (KORT.MY.ID)
+  ========================================================== -->
+  <div id="lobby-view" class="min-h-screen court-bg text-white flex flex-col justify-between p-5 sm:p-8">
+    <!-- Top Brand -->
+    <div class="max-w-4xl w-full mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-champagne-400 to-champagne-500 text-club-950 flex items-center justify-center font-serif font-extrabold text-xl shadow-md">K</div>
+        <div>
+          <span class="font-serif text-2xl font-bold tracking-wide text-white leading-none block">KORT</span>
+          <span class="text-[9px] font-bold uppercase tracking-[0.22em] text-champagne-400">kort.my.id</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-300/90 bg-white/5 px-3 py-1.5 rounded-full border border-white/10">
+        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span id="db-status-text">Supabase Connected</span>
+      </div>
+    </div>
+
+    <!-- Center Hero & Actions -->
+    <div class="max-w-3xl w-full mx-auto my-auto py-8 space-y-6">
+      <div class="text-center space-y-2">
+        <span class="text-[11px] font-bold uppercase tracking-[0.25em] text-champagne-400">Community Racket Ecosystem</span>
+        <h1 class="font-serif text-4xl sm:text-5xl font-bold tracking-tight text-white">One Court. Every Match.</h1>
+        <p class="text-sm text-white/65 max-w-md mx-auto">
+          Hybrid Tennis 6P, Fun Mabar, Sparing Tim &amp; Open Community League dalam satu pintu.
+        </p>
+      </div>
+
+      <!-- 3 Main Cards -->
+      <div id="lobby-cards" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <button onclick="showLobbyPanel('create')" class="group text-left p-6 rounded-3xl bg-white text-club-950 shadow-xl hover:-translate-y-0.5 transition cursor-pointer flex flex-col justify-between min-h-[180px]">
+          <div class="w-11 h-11 rounded-2xl bg-club-950 text-champagne-400 flex items-center justify-center"><i data-lucide="plus" class="w-5 h-5"></i></div>
+          <div class="pt-5">
+            <span class="text-[10px] font-extrabold uppercase tracking-[0.18em] text-champagne-500">For Host</span>
+            <h2 class="font-serif text-2xl font-bold text-club-950 mt-0.5">Buat Sesi</h2>
+            <p class="text-[11px] text-slate-500 mt-1">Hybrid 6P, Mabar &amp; Sparing Tim.</p>
+          </div>
+        </button>
+
+        <button onclick="showLobbyPanel('join')" class="group text-left p-6 rounded-3xl bg-club-900/90 text-white border border-champagne-500/35 shadow-xl hover:bg-club-800/90 hover:-translate-y-0.5 transition cursor-pointer flex flex-col justify-between min-h-[180px]">
+          <div class="w-11 h-11 rounded-2xl bg-champagne-500 text-club-950 flex items-center justify-center"><i data-lucide="users" class="w-5 h-5"></i></div>
+          <div class="pt-5">
+            <span class="text-[10px] font-extrabold uppercase tracking-[0.18em] text-champagne-300">For Players</span>
+            <h2 class="font-serif text-2xl font-bold text-white mt-0.5">Gabung Room</h2>
+            <p class="text-[11px] text-white/60 mt-1">Masuk pakai kode room atau Host Token.</p>
+          </div>
+        </button>
+
+        <button onclick="showLobbyPanel('league')" class="group text-left p-6 rounded-3xl bg-club-900/90 text-white border border-emerald-400/35 shadow-xl hover:bg-club-800/90 hover:-translate-y-0.5 transition cursor-pointer flex flex-col justify-between min-h-[180px]">
+          <div class="w-11 h-11 rounded-2xl bg-emerald-400 text-club-950 flex items-center justify-center"><i data-lucide="trophy" class="w-5 h-5"></i></div>
+          <div class="pt-5">
+            <span class="text-[10px] font-extrabold uppercase tracking-[0.18em] text-emerald-300">Seasonal</span>
+            <h2 class="font-serif text-2xl font-bold text-white mt-0.5">Open League</h2>
+            <p class="text-[11px] text-white/60 mt-1">Klasemen gabungan lintas minggu.</p>
+          </div>
+        </button>
+      </div>
+
+      <!-- PANEL: CREATE SESSION -->
+      <div id="lobby-create-panel" class="hidden max-w-lg mx-auto bg-white text-club-950 rounded-3xl p-6 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between">
+          <button onclick="showLobbyPanel('cards')" class="text-xs font-bold text-slate-500 hover:text-club-950 flex items-center gap-1 cursor-pointer"><i data-lucide="arrow-left" class="w-4 h-4"></i> Kembali</button>
+          <span class="text-[10px] font-extrabold uppercase tracking-[0.2em] text-champagne-500">New Session</span>
+        </div>
+
+        <div class="space-y-3.5">
+          <div>
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Nama Sesi</label>
+            <input type="text" id="create-title" placeholder="Contoh: Friday Night Kort" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-club-950" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Engine / Format</label>
+              <select id="create-engine" onchange="handleCreateEngineChange()" class="w-full px-3 py-3 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold">
+                <option value="hybrid">Hybrid Tennis (6P / 1 Court)</option>
+                <option value="mabar">Fun Mabar (Mix / Fix)</option>
+                <option value="sparing">Sparing Tim (A vs B)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Olahraga</label>
+              <select id="create-sport" class="w-full px-3 py-3 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold">
+                <option value="tennis">Tennis</option>
+                <option value="badminton">Badminton</option>
+                <option value="pickleball">Pickleball</option>
+                <option value="pingpong">Pingpong</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="create-extra-mabar" class="hidden grid grid-cols-3 gap-2">
+            <div>
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Kategori</label>
+              <select id="create-category" class="w-full px-2.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold">
+                <option value="double">Ganda (2v2)</option>
+                <option value="single">Single (1v1)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Partner</label>
+              <select id="create-partner" class="w-full px-2.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold">
+                <option value="mix">Mix</option>
+                <option value="fix">Fix</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Lapangan</label>
+              <input type="number" id="create-courts" value="1" min="1" max="6" class="w-full px-2.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Hubungkan ke Open League (Opsional)</label>
+            <select id="create-league-select" class="w-full px-3 py-3 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold">
+              <option value="">— Sesi Lepas (Bukan Liga) —</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Mulai</label>
+              <input type="time" id="create-start-time" value="19:00" class="w-full px-2.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Warm-Up (m)</label>
+              <input type="number" id="create-warmup" value="8" min="0" max="15" class="w-full px-2.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Buffer (m)</label>
+              <input type="number" id="create-buffer" value="4" min="0" max="10" class="w-full px-2.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold" />
+            </div>
+          </div>
+        </div>
+
+        <button onclick="createSession()" class="w-full py-3.5 rounded-xl bg-club-950 hover:bg-club-800 text-champagne-300 text-sm font-extrabold tracking-wide cursor-pointer">
+          Launch Session 🚀
+        </button>
+      </div>
+
+      <!-- PANEL: JOIN / RECLAIM HOST -->
+      <div id="lobby-join-panel" class="hidden max-w-md mx-auto bg-white text-club-950 rounded-3xl p-6 shadow-2xl space-y-5">
+        <div class="flex items-center justify-between">
+          <button onclick="showLobbyPanel('cards')" class="text-xs font-bold text-slate-500 hover:text-club-950 flex items-center gap-1 cursor-pointer"><i data-lucide="arrow-left" class="w-4 h-4"></i> Kembali</button>
+          <span class="text-[10px] font-extrabold uppercase tracking-[0.2em] text-champagne-500">Join Room</span>
+        </div>
+
+        <div class="space-y-2">
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500">Kode Room (Pemain)</label>
+          <div class="flex gap-2">
+            <input type="text" id="join-room-code" maxlength="6" placeholder="A1B2C3" class="flex-1 min-w-0 px-4 py-3 rounded-xl border border-slate-300 font-mono text-base font-extrabold uppercase tracking-widest text-club-950" />
+            <button onclick="joinByCode()" class="px-5 py-3 rounded-xl bg-club-950 text-champagne-300 text-xs font-extrabold cursor-pointer">Join</button>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 space-y-2">
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-champagne-500">Reclaim Host (Host Token)</label>
+          <div class="flex gap-2">
+            <input type="text" id="reclaim-host-token" maxlength="6" placeholder="HOST69" class="flex-1 min-w-0 px-4 py-3 rounded-xl border border-champagne-300 bg-champagne-50 font-mono text-base font-extrabold uppercase tracking-widest text-club-950" />
+            <button onclick="reclaimHostByToken()" class="px-5 py-3 rounded-xl bg-champagne-500 text-club-950 text-xs font-extrabold cursor-pointer">Host</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL: OPEN LEAGUE -->
+      <div id="lobby-league-panel" class="hidden max-w-2xl mx-auto bg-white text-club-950 rounded-3xl p-6 shadow-2xl space-y-5">
+        <div class="flex items-center justify-between">
+          <button onclick="showLobbyPanel('cards')" class="text-xs font-bold text-slate-500 hover:text-club-950 flex items-center gap-1 cursor-pointer"><i data-lucide="arrow-left" class="w-4 h-4"></i> Kembali</button>
+          <span class="text-[10px] font-extrabold uppercase tracking-[0.2em] text-emerald-600">Open Community League</span>
+        </div>
+
+        <!-- Create League Quick Form -->
+        <div class="p-4 rounded-2xl bg-club-50 border border-club-100 space-y-3">
+          <div class="text-xs font-extrabold text-club-950">Buat Liga / Season Baru</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input type="text" id="new-league-name" placeholder="Nama Liga (mis: KORT S1)" class="sm:col-span-2 px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-bold" />
+            <select id="new-league-sport" class="px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-bold">
+              <option value="tennis">Tennis</option>
+              <option value="badminton">Badminton</option>
+              <option value="pickleball">Pickleball</option>
+              <option value="pingpong">Pingpong</option>
+            </select>
+          </div>
+          <button onclick="createLeague()" class="w-full py-2.5 rounded-xl bg-club-950 text-champagne-300 text-xs font-extrabold cursor-pointer">+ Buat Open League</button>
+        </div>
+
+        <!-- League List -->
+        <div class="space-y-2">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Daftar Liga Aktif</div>
+          <div id="league-list-container" class="space-y-2 max-h-52 overflow-y-auto"></div>
+        </div>
+
+        <!-- League Standings Viewer -->
+        <div id="league-standings-wrapper" class="hidden pt-3 border-t border-slate-100 space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 id="selected-league-title" class="font-serif text-xl font-bold text-club-950">Klasemen Liga</h3>
+            <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">Akumulasi Lintas Minggu</span>
+          </div>
+          <div class="overflow-x-auto border border-slate-200 rounded-2xl">
+            <table class="w-full text-left border-collapse text-xs whitespace-nowrap">
+              <thead class="bg-slate-50 text-[10px] uppercase font-extrabold text-slate-500 border-b border-slate-200">
+                <tr>
+                  <th class="py-2.5 pl-3 pr-2">#</th>
+                  <th class="py-2.5 px-2">Pemain</th>
+                  <th class="py-2.5 px-2 text-center">MD</th>
+                  <th class="py-2.5 px-2 text-center">Main</th>
+                  <th class="py-2.5 px-2 text-center">Win</th>
+                  <th class="py-2.5 px-2 text-center">Diff</th>
+                  <th class="py-2.5 px-2 text-right">Pts</th>
+                  <th class="py-2.5 pl-2 pr-3 text-right">WR</th>
+                </tr>
+              </thead>
+              <tbody id="league-standings-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="text-center text-[11px] text-white/40 tracking-wider">KORT ECOSYSTEM • KORT.MY.ID</div>
+  </div>
+
+  <!-- =========================================================
+       VIEW 2: ACTIVE SESSION WORKSPACE
+  ========================================================== -->
+  <div id="app-view" class="hidden min-h-screen flex-col pb-24 sm:pb-8">
+    <header class="court-bg text-white border-b border-champagne-500/25 sticky top-0 z-30 shadow-md">
+      <div class="max-w-6xl mx-auto px-3.5 sm:px-6 py-2.5 sm:py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div class="flex items-center justify-between gap-2 min-w-0">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <button onclick="returnToLobby()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-champagne-300 flex items-center justify-center shrink-0 cursor-pointer"><i data-lucide="home" class="w-4 h-4"></i></button>
+            <div class="min-w-0">
+              <h1 id="hdr-title" class="font-serif text-lg sm:text-xl font-bold text-white truncate leading-tight">KORT Session</h1>
+              <div class="flex items-center gap-1.5 text-[11px] text-white/65">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                <span id="hdr-meta" class="truncate">Hybrid • Tennis</span>
+              </div>
+            </div>
+          </div>
+          <button onclick="copyRoomCode()" class="px-2.5 py-1.5 rounded-xl bg-club-900 border border-champagne-500/40 font-mono text-xs font-extrabold tracking-widest text-champagne-300 flex items-center gap-1.5 shrink-0 cursor-pointer">
+            <span id="hdr-code">------</span>
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="host-badge-btn" onclick="openHostModal()" class="flex-1 sm:flex-initial justify-center px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-champagne-300 text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="lock" class="w-3.5 h-3.5"></i><span id="host-badge-text">Unlock Host</span>
+          </button>
+          <button onclick="openStoryModal()" class="flex-1 sm:flex-initial justify-center px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="camera" class="w-3.5 h-3.5"></i><span>Story</span>
+          </button>
+          <button onclick="copyWhatsApp()" class="flex-1 sm:flex-initial justify-center px-3 py-1.5 rounded-xl bg-champagne-500 text-club-950 text-xs font-extrabold flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="share-2" class="w-3.5 h-3.5"></i><span>WA</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div id="host-info-banner" class="hidden bg-emerald-950 text-emerald-200 border-b border-emerald-800/60 px-4 py-1.5 text-center text-[11px]">
+      Host Mode Aktif • Room: <strong id="banner-room" class="font-mono text-white">------</strong> • Host Token: <strong id="banner-token" class="font-mono text-champagne-300">------</strong>
+    </div>
+
+    <main class="flex-1 max-w-6xl w-full mx-auto px-3.5 sm:px-6 py-4 space-y-4">
+      <!-- Desktop Tabs -->
+      <div class="hidden sm:flex bg-white p-2 rounded-2xl border border-stone-200 items-center justify-between">
+        <div class="flex gap-1">
+          <button onclick="switchTab('schedule')" id="tab-schedule" class="px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-1.5 cursor-pointer"><i data-lucide="calendar-days" class="w-4 h-4"></i>Jadwal</button>
+          <button onclick="switchTab('players')" id="tab-players" class="px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-1.5 cursor-pointer"><i data-lucide="users" class="w-4 h-4"></i>Pemain</button>
+          <button onclick="switchTab('standings')" id="tab-standings" class="px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-1.5 cursor-pointer"><i data-lucide="trophy" class="w-4 h-4"></i>Klasemen</button>
+        </div>
+        <div id="host-gen-controls" class="hidden flex items-center gap-2">
+          <input type="number" id="gen-match-count" value="8" min="2" max="24" class="w-16 px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs font-bold text-center" title="Jumlah Partai" />
+          <button onclick="generateSchedule()" class="px-4 py-2 rounded-xl bg-club-950 text-champagne-300 text-xs font-extrabold cursor-pointer">⚡ Generate Jadwal</button>
+        </div>
+      </div>
+
+      <!-- TAB 1: SCHEDULE -->
+      <div id="panel-schedule" class="space-y-3">
+        <div class="sm:hidden flex gap-2" id="mob-host-gen">
+          <input type="number" id="mob-gen-count" value="8" min="2" max="24" class="w-16 px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-center" />
+          <button onclick="generateSchedule()" class="flex-1 py-2.5 rounded-xl bg-club-950 text-champagne-300 text-xs font-extrabold cursor-pointer">⚡ Generate Jadwal</button>
+        </div>
+        <div id="matches-container" class="space-y-3"></div>
+      </div>
+
+      <!-- TAB 2: PLAYERS -->
+      <div id="panel-players" class="hidden">
+        <div class="max-w-xl mx-auto bg-white rounded-3xl border border-stone-200 p-5 space-y-4">
+          <div class="space-y-1">
+            <h3 class="font-serif text-2xl font-bold text-club-950">Daftar Pemain</h3>
+            <p class="text-xs text-slate-500">Tambahkan @handle unik (opsional) agar poin otomatis tersambung ke <strong>Open League</strong>.</p>
+          </div>
+          <div class="space-y-2 p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input type="text" id="add-player-name" placeholder="Nama Pemain (mis: Andi)" class="px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold" />
+              <input type="text" id="add-player-handle" placeholder="@handle (opsional)" class="px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold" />
+            </div>
+            <div class="flex items-center gap-2">
+              <select id="add-player-team" class="hidden px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold">
+                <option value="A">Tim A</option>
+                <option value="B">Tim B</option>
+              </select>
+              <button onclick="addPlayer()" class="flex-1 py-2.5 rounded-xl bg-club-950 text-champagne-300 text-xs font-extrabold cursor-pointer">+ Tambah Pemain</button>
+            </div>
+          </div>
+          <div id="players-list" class="divide-y divide-slate-100"></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: STANDINGS -->
+      <div id="panel-standings" class="hidden">
+        <div class="bg-white rounded-3xl border border-stone-200 overflow-hidden">
+          <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+            <span class="text-xs font-extrabold text-club-950">Klasemen Sesi</span>
+            <button onclick="openStoryModal()" class="px-3 py-1.5 rounded-xl bg-club-950 text-champagne-300 text-xs font-bold cursor-pointer">Share IG Story</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs whitespace-nowrap">
+              <thead class="bg-slate-50 text-[10px] font-extrabold uppercase text-slate-500 border-b border-slate-200">
+                <tr>
+                  <th class="py-3 pl-4 pr-2">#</th>
+                  <th class="py-3 px-2">Pemain</th>
+                  <th class="py-3 px-2 text-center">Main</th>
+                  <th class="py-3 px-2 text-center text-emerald-700">Win</th>
+                  <th class="py-3 px-2 text-center">Diff</th>
+                  <th class="py-3 px-2 text-right">Pts</th>
+                  <th class="py-3 pl-2 pr-4 text-right">Win Rate</th>
+                </tr>
+              </thead>
+              <tbody id="standings-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Mobile Bottom Nav -->
+    <nav class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-stone-200 shadow-lg safe-bottom">
+      <div class="flex justify-around py-1.5">
+        <button onclick="switchTab('schedule')" id="mob-schedule" class="flex-1 py-1.5 flex flex-col items-center gap-0.5 text-club-950 font-bold"><i data-lucide="calendar-days" class="w-5 h-5"></i><span class="text-[10px]">Jadwal</span></button>
+        <button onclick="switchTab('players')" id="mob-players" class="flex-1 py-1.5 flex flex-col items-center gap-0.5 text-slate-400 font-semibold"><i data-lucide="users" class="w-5 h-5"></i><span class="text-[10px]">Pemain</span></button>
+        <button onclick="switchTab('standings')" id="mob-standings" class="flex-1 py-1.5 flex flex-col items-center gap-0.5 text-slate-400 font-semibold"><i data-lucide="trophy" class="w-5 h-5"></i><span class="text-[10px]">Klasemen</span></button>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. SUPABASE INIT (KORT.MY.ID)
+    // =========================================================
+    const SUPABASE_URL = 'https://ngezjcgwsrcxzcyjmxee.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_yF_Ata8FqWZWDBXUhPkE8A_qp6M8-gp';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    // =========================================================
+    // 2. APP STATE
+    // =========================================================
+    const app = {
+      session: null,
+      isHost: false,
+      players: [],
+      matches: [],
+      leagues: [],
+      activeTab: 'schedule',
+      editingMatchId: null,
+      realtimeChannel: null,
+      storyPhoto: null,
+      storyThemeIdx: 0,
+    };
+
+    const STORY_THEMES = [
+      { bg1: '#071c15', bg2: '#0f3d2b', accent: '#d6b676', text: '#ffffff' },
+      { bg1: '#0f172a', bg2: '#1e293b', accent: '#FC4C02', text: '#ffffff' },
+      { bg1: '#1c1917', bg2: '#44403c', accent: '#34d399', text: '#ffffff' },
+    ];
+
+    function genCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let out = '';
+      for (let i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg;
+      el.classList.remove('translate-y-24', 'opacity-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('translate-y-24', 'opacity-0'), 2600);
+    }
+
+    function esc(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    // =========================================================
+    // 3. LOBBY & OPEN LEAGUE
+    // =========================================================
+    function showLobbyPanel(name) {
+      ['lobby-cards', 'lobby-create-panel', 'lobby-join-panel', 'lobby-league-panel'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      if (name === 'cards') document.getElementById('lobby-cards').classList.remove('hidden');
+      if (name === 'create') {
+        document.getElementById('lobby-create-panel').classList.remove('hidden');
+        loadLeagues();
+      }
+      if (name === 'join') document.getElementById('lobby-join-panel').classList.remove('hidden');
+      if (name === 'league') {
+        document.getElementById('lobby-league-panel').classList.remove('hidden');
+        loadLeagues();
+      }
+      lucide.createIcons();
+    }
+
+    function handleCreateEngineChange() {
+      const eng = document.getElementById('create-engine').value;
+      const extra = document.getElementById('create-extra-mabar');
+      if (eng === 'hybrid') {
+        extra.classList.add('hidden');
+        document.getElementById('create-sport').value = 'tennis';
+      } else {
+        extra.classList.remove('hidden');
+      }
+    }
+
+    async function loadLeagues() {
+      const { data, error } = await sb.from('leagues').select('*').order('created_at', { ascending: false });
+      if (error) return console.error(error);
+      app.leagues = data || [];
+
+      const select = document.getElementById('create-league-select');
+      select.innerHTML = `<option value="">— Sesi Lepas (Bukan Liga) —</option>` +
+        app.leagues.map(l => `<option value="${l.id}">${esc(l.name)} (${l.sport_type.toUpperCase()})</option>`).join('');
+
+      const list = document.getElementById('league-list-container');
+      if (app.leagues.length === 0) {
+        list.innerHTML = `<div class="text-xs text-slate-400 py-3 text-center">Belum ada liga. Buat satu di atas!</div>`;
+        return;
+      }
+      list.innerHTML = app.leagues.map(l => `
+        <button onclick="viewLeagueStandings('${l.id}', '${esc(l.name)}')" class="w-full p-3 rounded-xl border border-slate-200 hover:border-club-900 bg-slate-50 flex items-center justify-between text-left cursor-pointer">
+          <div>
+            <div class="text-xs font-extrabold text-club-950">${esc(l.name)}</div>
+            <div class="text-[10px] text-slate-500 uppercase">${l.sport_type} • Min ${l.min_matchdays || 2} Matchday</div>
+          </div>
+          <span class="text-xs font-bold text-emerald-700">Klasemen →</span>
+        </button>
+      `).join('');
+    }
+
+    async function createLeague() {
+      const name = document.getElementById('new-league-name').value.trim();
+      const sport = document.getElementById('new-league-sport').value;
+      if (!name) return showToast('Isi nama liga dulu bre!');
+      const { error } = await sb.from('leagues').insert([{ name, sport_type: sport }]);
+      if (error) return showToast('Gagal: ' + error.message);
+      document.getElementById('new-league-name').value = '';
+      showToast('Open League berhasil dibuat!');
+      loadLeagues();
+    }
+
+    async function viewLeagueStandings(leagueId, leagueName) {
+      document.getElementById('league-standings-wrapper').classList.remove('hidden');
+      document.getElementById('selected-league-title').textContent = leagueName;
+      const { data, error } = await sb.from('league_standings').select('*').eq('league_id', leagueId).order('total_points', { ascending: false }).order('win_rate', { ascending: false });
+      const tbody = document.getElementById('league-standings-body');
+      if (error || !data || data.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-5 text-center text-slate-400">Belum ada data pertandingan di liga ini.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = data.map((r, i) => `
+        <tr class="${i === 0 ? 'bg-champagne-50' : ''}">
+          <td class="py-2.5 pl-3 pr-2 font-mono font-extrabold text-champagne-500">#${i + 1}</td>
+          <td class="py-2.5 px-2 font-bold text-club-950">${esc(r.player_name)} ${r.handle ? `<span class="text-[10px] text-slate-400">@${esc(r.handle)}</span>` : ''}</td>
+          <td class="py-2.5 px-2 text-center font-mono">${r.matchdays_played}</td>
+          <td class="py-2.5 px-2 text-center font-mono">${r.total_matches}</td>
+          <td class="py-2.5 px-2 text-center font-bold text-emerald-700">${r.total_wins}</td>
+          <td class="py-2.5 px-2 text-center font-mono">${r.total_point_diff > 0 ? '+' : ''}${r.total_point_diff}</td>
+          <td class="py-2.5 px-2 text-right font-mono font-extrabold text-club-950">${r.total_points}</td>
+          <td class="py-2.5 pl-2 pr-3 text-right font-mono font-bold text-emerald-800">${r.win_rate}%</td>
+        </tr>
+      `).join('');
+    }
+
+    // =========================================================
+    // 4. CREATE / JOIN / RECLAIM SESSION
+    // =========================================================
+    async function createSession() {
+      const title = document.getElementById('create-title').value.trim() || 'KORT Matchday';
+      const engine = document.getElementById('create-engine').value;
+      const sport = document.getElementById('create-sport').value;
+      const category = engine === 'hybrid' ? 'hybrid' : document.getElementById('create-category').value;
+      const partner = engine === 'hybrid' ? 'mix' : (category === 'single' ? 'single' : document.getElementById('create-partner').value);
+      const courts = engine === 'hybrid' ? 1 : (parseInt(document.getElementById('create-courts').value, 10) || 1);
+      const leagueId = document.getElementById('create-league-select').value || null;
+      const startTime = document.getElementById('create-start-time').value || '19:00';
+      const warmupMin = parseInt(document.getElementById('create-warmup').value, 10) || 8;
+      const bufferMin = parseInt(document.getElementById('create-buffer').value, 10) || 4;
+
+      const roomCode = genCode();
+      const hostToken = genCode();
+
+      const { data, error } = await sb.from('sessions').insert([{
+        title, engine_type: engine, sport_type: sport, match_category: category,
+        partner_mode: partner, court_count: courts, league_id: leagueId,
+        room_code: roomCode, host_token: hostToken, start_time: startTime,
+        warmup_min: warmupMin, buffer_min: bufferMin
+      }]).select().single();
+
+      if (error) return showToast('Error: ' + error.message);
+
+      localStorage.setItem(`kort_host_${roomCode}`, hostToken);
+      app.isHost = true;
+      enterSession(data);
+      switchTab('players');
+      showToast(`Room ${roomCode} dibuat! Host Token: ${hostToken}`);
+    }
+
+    async function joinByCode(codeParam) {
+      const code = (codeParam || document.getElementById('join-room-code').value || '').trim().toUpperCase();
+      if (code.length < 4) return showToast('Masukkan kode room yang valid');
+      const { data, error } = await sb.from('sessions').select('*').eq('room_code', code).maybeSingle();
+      if (error || !data) return showToast('Room tidak ditemukan!');
+      app.isHost = localStorage.getItem(`kort_host_${code}`) === data.host_token;
+      enterSession(data);
+    }
+
+    async function reclaimHostByToken() {
+      const token = document.getElementById('reclaim-host-token').value.trim().toUpperCase();
+      if (token.length < 4) return showToast('Masukkan Host Token yang valid');
+      const { data, error } = await sb.from('sessions').select('*').eq('host_token', token).maybeSingle();
+      if (error || !data) return showToast('Host Token salah!');
+      localStorage.setItem(`kort_host_${data.room_code}`, token);
+      app.isHost = true;
+      enterSession(data);
+      showToast('Akses Host berhasil dipulihkan!');
+    }
+
+    function enterSession(session) {
+      app.session = session;
+      document.getElementById('lobby-view').classList.add('hidden');
+      const av = document.getElementById('app-view');
+      av.classList.remove('hidden');
+      av.classList.add('flex');
+
+      const url = new URL(window.location.href);
+      url.searchParams.set('code', session.room_code);
+      window.history.replaceState({}, '', url.toString());
+
+      document.getElementById('hdr-title').textContent = session.title;
+      document.getElementById('hdr-code').textContent = session.room_code;
+      document.getElementById('hdr-meta').textContent = `${session.engine_type.toUpperCase()} • ${session.sport_type.toUpperCase()}`;
+      document.getElementById('add-player-team').classList.toggle('hidden', session.engine_type !== 'sparing');
+
+      updateHostUI();
+      fetchSessionData();
+      subscribeRealtime(session.id);
+      lucide.createIcons();
+    }
+
+    function returnToLobby() {
+      if (app.realtimeChannel) sb.removeChannel(app.realtimeChannel);
+      app.session = null;
+      document.getElementById('app-view').classList.add('hidden');
+      document.getElementById('app-view').classList.remove('flex');
+      document.getElementById('lobby-view').classList.remove('hidden');
+      showLobbyPanel('cards');
+    }
+
+    function updateHostUI() {
+      const btnText = document.getElementById('host-badge-text');
+      const banner = document.getElementById('host-info-banner');
+      const genDesk = document.getElementById('host-gen-controls');
+      const genMob = document.getElementById('mob-host-gen');
+
+      if (app.isHost) {
+        btnText.textContent = 'Host Active';
+        banner.classList.remove('hidden');
+        document.getElementById('banner-room').textContent = app.session.room_code;
+        document.getElementById('banner-token').textContent = app.session.host_token;
+        genDesk.classList.remove('hidden');
+        genMob.classList.remove('hidden');
+      } else {
+        btnText.textContent = 'Unlock Host';
+        banner.classList.add('hidden');
+        genDesk.classList.add('hidden');
+        genMob.classList.add('hidden');
+      }
+      renderMatches();
+      renderPlayers();
+    }
+
+    function openHostModal() {
+      if (app.isHost) {
+        app.isHost = false;
+        updateHostUI();
+        return showToast('Mode Penonton aktif');
+      }
+      document.getElementById('host-token-input').value = '';
+      document.getElementById('host-modal').classList.remove('hidden');
+      document.getElementById('host-modal').classList.add('flex');
+    }
+    function closeHostModal() {
+      document.getElementById('host-modal').classList.add('hidden');
+      document.getElementById('host-modal').classList.remove('flex');
+    }
+    function verifyHostToken() {
+      const entered = document.getElementById('host-token-input').value.trim().toUpperCase();
+      if (app.session && entered === app.session.host_token) {
+        app.isHost = true;
+        localStorage.setItem(`kort_host_${app.session.room_code}`, entered);
+        closeHostModal();
+        updateHostUI();
+        showToast('Host Mode Unlocked!');
+      } else {
+        showToast('Host Token salah!');
+      }
+    }
+
+    // =========================================================
+    // 5. REALTIME DATA & PLAYERS
+    // =========================================================
+    async function fetchSessionData() {
+      if (!app.session) return;
+      const [pRes, mRes] = await Promise.all([
+        sb.from('session_players').select('*').eq('session_id', app.session.id).order('created_at', { ascending: true }),
+        sb.from('matches').select('*').eq('session_id', app.session.id).order('match_number', { ascending: true }),
+      ]);
+      app.players = pRes.data || [];
+      app.matches = mRes.data || [];
+      renderPlayers();
+      renderMatches();
+      renderStandings();
+    }
+
+    function subscribeRealtime(sessionId) {
+      if (app.realtimeChannel) sb.removeChannel(app.realtimeChannel);
+      app.realtimeChannel = sb.channel(`kort_${sessionId}`)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'session_players', filter: `session_id=eq.${sessionId}` }, fetchSessionData)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'matches', filter: `session_id=eq.${sessionId}` }, fetchSessionData)
+        .subscribe();
+    }
+
+    async function addPlayer() {
+      const name = document.getElementById('add-player-name').value.trim();
+      const rawHandle = document.getElementById('add-player-handle').value.trim().replace(/^@/, '').toLowerCase();
+      const team = app.session.engine_type === 'sparing' ? document.getElementById('add-player-team').value : 'A';
+      if (!name) return showToast('Isi nama pemain dulu bre!');
+
+      let playerId = null;
+      if (rawHandle) {
+        const { data: existing } = await sb.from('players').select('id').eq('handle', rawHandle).maybeSingle();
+        if (existing) {
+          playerId = existing.id;
+        } else {
+          const { data: created } = await sb.from('players').insert([{ handle: rawHandle, display_name: name }]).select('id').single();
+          if (created) playerId = created.id;
+        }
+      }
+
+      const { error } = await sb.from('session_players').insert([{
+        session_id: app.session.id, player_id: playerId, player_name: name, team_name: team
+      }]);
+      if (error) return showToast('Error: ' + error.message);
+
+      document.getElementById('add-player-name').value = '';
+      document.getElementById('add-player-handle').value = '';
+      showToast(`${name} bergabung!`);
+    }
+
+    async function deletePlayer(id) {
+      if (!app.isHost) return;
+      await sb.from('session_players').delete().eq('id', id);
+      showToast('Pemain dihapus');
+    }
+
+    function renderPlayers() {
+      const el = document.getElementById('players-list');
+      if (app.players.length === 0) {
+        el.innerHTML = `<div class="py-6 text-center text-xs text-slate-400">Belum ada pemain terdaftar.</div>`;
+        return;
+      }
+      el.innerHTML = app.players.map((p, i) => `
+        <div class="py-3 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-lg bg-club-900 text-champagne-300 font-mono text-xs font-extrabold flex items-center justify-center">${i + 1}</span>
+            <div>
+              <div class="text-sm font-bold text-club-950">${esc(p.player_name)}</div>
+              <div class="text-[10px] text-slate-400">${app.session.engine_type === 'sparing' ? `Tim ${p.team_name} • ` : ''}Main ${p.played_count}x • Win ${p.matches_won}</div>
+            </div>
+          </div>
+          ${app.isHost ? `<button onclick="deletePlayer('${p.id}')" class="text-rose-500 text-xs font-bold px-2 py-1 rounded-lg hover:bg-rose-50 cursor-pointer">Hapus</button>` : ''}
+        </div>
+      `).join('');
+    }
+
+    // =========================================================
+    // 6. SCHEDULE GENERATOR (HYBRID 6P + MABAR/SPARING)
+    // =========================================================
+    async function generateSchedule() {
+      if (!app.isHost) return showToast('Unlock Host dulu bre!');
+      const n = app.players.length;
+      const eng = app.session.engine_type;
+
+      let matchesToInsert = [];
+
+      if (eng === 'hybrid') {
+        if (n !== 6) return showToast('Mode Hybrid butuh tepat 6 pemain!');
+        const tpl = [
+          { type: 'DOUBLES', t1: [0, 1], t2: [2, 3], rest: [4, 5] },
+          { type: 'SINGLES', t1: [4], t2: [5], rest: [0, 1, 2, 3] },
+          { type: 'DOUBLES', t1: [0, 4], t2: [2, 5], rest: [1, 3] },
+          { type: 'SINGLES', t1: [1], t2: [3], rest: [0, 2, 4, 5] },
+          { type: 'DOUBLES', t1: [1, 4], t2: [3, 5], rest: [0, 2] },
+          { type: 'SINGLES', t1: [0], t2: [2], rest: [1, 3, 4, 5] },
+          { type: 'SINGLES', t1: [3], t2: [4], rest: [0, 1, 2, 5] },
+          { type: 'SINGLES', t1: [0], t2: [5], rest: [1, 2, 3, 4] },
+          { type: 'SINGLES', t1: [1], t2: [2], rest: [0, 3, 4, 5] },
+        ];
+        const names = app.players.map(p => p.player_name).sort(() => Math.random() - 0.5);
+        matchesToInsert = tpl.map((t, idx) => ({
+          session_id: app.session.id,
+          match_number: idx + 1,
+          court_number: 1,
+          match_type: t.type,
+          team_a_name: t.t1.map(i => names[i]),
+          team_b_name: t.t2.map(i => names[i]),
+          rest_players: t.rest.map(i => names[i]),
+          score_team_a: 0, score_team_b: 0,
+          status: idx === 0 ? 'ongoing' : 'pending'
+        }));
+      } else {
+        const isSingle = app.session.match_category === 'single';
+        const req = isSingle ? 2 : 4;
+        if (n < req) return showToast(`Minimal butuh ${req} pemain!`);
+        const total = parseInt(document.getElementById('gen-match-count').value || document.getElementById('mob-gen-count').value, 10) || 8;
+        const courts = app.session.court_count || 1;
+        const stats = app.players.map(p => ({ ...p, played: 0 }));
+
+        for (let i = 1; i <= total; i++) {
+          let pool = [...stats].sort((a, b) => a.played - b.played || Math.random() - 0.5);
+          let teamA = [], teamB = [];
+
+          if (eng === 'sparing') {
+            const pA = pool.filter(p => p.team_name === 'A');
+            const pB = pool.filter(p => p.team_name === 'B');
+            const half = req / 2;
+            if (pA.length < half || pB.length < half) return showToast(`Tim A & B masing-masing minimal ${half} pemain!`);
+            teamA = pA.slice(0, half);
+            teamB = pB.slice(0, half);
+          } else if (isSingle) {
+            teamA = [pool[0]]; teamB = [pool[1]];
+          } else {
+            teamA = [pool[0], pool[1]]; teamB = [pool[2], pool[3]];
+          }
+
+          [...teamA, ...teamB].forEach(x => { const f = stats.find(s => s.id === x.id); if (f) f.played++; });
+          const activeIds = new Set([...teamA, ...teamB].map(x => x.id));
+          const rest = stats.filter(s => !activeIds.has(s.id)).map(s => s.player_name);
+
+          matchesToInsert.push({
+            session_id: app.session.id,
+            match_number: i,
+            court_number: ((i - 1) % courts) + 1,
+            match_type: isSingle ? 'SINGLES' : 'DOUBLES',
+            team_a_name: teamA.map(x => x.player_name),
+            team_b_name: teamB.map(x => x.player_name),
+            rest_players: rest,
+            score_team_a: 0, score_team_b: 0,
+            status: i <= courts ? 'ongoing' : 'pending'
+          });
+        }
+      }
+
+      await sb.from('matches').delete().eq('session_id', app.session.id);
+      const { error } = await sb.from('matches').insert(matchesToInsert);
+      if (error) return showToast('Error: ' + error.message);
+
+      await recalculateStandings();
+      switchTab('schedule');
+      showToast(`Jadwal ${matchesToInsert.length} partai berhasil dibuat!`);
+    }
+
+    // =========================================================
+    // 7. SCORING, EDIT & RECALCULATE STANDINGS
+    // =========================================================
+    async function adjustScore(matchId, team, delta) {
+      if (!app.isHost) return;
+      const m = app.matches.find(x => x.id === matchId);
+      if (!m || m.status === 'finished') return;
+      const nextA = team === 'A' ? Math.max(0, m.score_team_a + delta) : m.score_team_a;
+      const nextB = team === 'B' ? Math.max(0, m.score_team_b + delta) : m.score_team_b;
+      await sb.from('matches').update({ score_team_a: nextA, score_team_b: nextB, status: 'ongoing' }).eq('id', matchId);
+    }
+
+    async function finishMatch(matchId) {
+      if (!app.isHost) return;
+      const m = app.matches.find(x => x.id === matchId);
+      if (!m) return;
+      await sb.from('matches').update({ status: 'finished' }).eq('id', matchId);
+      const nextPending = app.matches.find(x => x.status === 'pending' && x.court_number === m.court_number);
+      if (nextPending) await sb.from('matches').update({ status: 'ongoing' }).eq('id', nextPending.id);
+      await fetchSessionData();
+      await recalculateStandings();
+      showToast(`Partai #${m.match_number} selesai!`);
+    }
+
+    function openEditScoreModal(matchId) {
+      const m = app.matches.find(x => x.id === matchId);
+      if (!m) return;
+      app.editingMatchId = matchId;
+      document.getElementById('edit-modal-title').textContent = `Partai #${m.match_number}`;
+      document.getElementById('edit-team-a-label').textContent = (m.team_a_name || []).join(' & ');
+      document.getElementById('edit-team-b-label').textContent = (m.team_b_name || []).join(' & ');
+      document.getElementById('edit-score-a').value = m.score_team_a;
+      document.getElementById('edit-score-b').value = m.score_team_b;
+      document.getElementById('edit-score-modal').classList.remove('hidden');
+      document.getElementById('edit-score-modal').classList.add('flex');
+    }
+    function closeEditScoreModal() {
+      document.getElementById('edit-score-modal').classList.add('hidden');
+      document.getElementById('edit-score-modal').classList.remove('flex');
+    }
+    async function saveEditedScore(status) {
+      const sA = Math.max(0, parseInt(document.getElementById('edit-score-a').value, 10) || 0);
+      const sB = Math.max(0, parseInt(document.getElementById('edit-score-b').value, 10) || 0);
+      await sb.from('matches').update({ score_team_a: sA, score_team_b: sB, status }).eq('id', app.editingMatchId);
+      closeEditScoreModal();
+      await fetchSessionData();
+      await recalculateStandings();
+      showToast('Skor diperbarui & klasemen dihitung ulang!');
+    }
+
+    async function recalculateStandings() {
+      const map = new Map();
+      app.players.forEach(p => map.set(p.player_name, { id: p.id, played: 0, won: 0, diff: 0, pts: 0 }));
+
+      app.matches.forEach(m => {
+        if (m.status !== 'finished') return;
+        const a = m.score_team_a, b = m.score_team_b;
+        const d = Math.abs(a - b);
+        (m.team_a_name || []).forEach(name => {
+          const st = map.get(name);
+          if (!st) return;
+          st.played++; st.pts += a;
+          if (a > b) { st.won++; st.diff += d; } else if (a < b) st.diff -= d;
+        });
+        (m.team_b_name || []).forEach(name => {
+          const st = map.get(name);
+          if (!st) return;
+          st.played++; st.pts += b;
+          if (b > a) { st.won++; st.diff += d; } else if (b < a) st.diff -= d;
+        });
+      });
+
+      await Promise.all([...map.values()].map(st =>
+        sb.from('session_players').update({
+          played_count: st.played, matches_won: st.won, point_diff: st.diff, points_earned: st.pts
+        }).eq('id', st.id)
+      ));
+      await fetchSessionData();
+    }
+
+    function renderMatches() {
+      const el = document.getElementById('matches-container');
+      if (app.matches.length === 0) {
+        el.innerHTML = `<div class="bg-white rounded-3xl border border-stone-200 p-8 text-center text-xs text-slate-400">Belum ada jadwal. Tambahkan pemain lalu klik <strong>Generate Jadwal</strong>.</div>`;
+        return;
+      }
+      el.innerHTML = app.matches.map(m => {
+        const isDone = m.status === 'finished';
+        const isLive = m.status === 'ongoing';
+        const tA = (m.team_a_name || []).join(' & ');
+        const tB = (m.team_b_name || []).join(' & ');
+        const rest = (m.rest_players || []).join(', ');
+        return `
+          <div class="p-4 rounded-3xl border ${isDone ? 'bg-stone-50 border-emerald-200' : (isLive ? 'bg-white border-amber-400 ring-2 ring-amber-400/20' : 'bg-white border-stone-200')} space-y-2.5">
+            <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-club-950 text-champagne-300 font-mono text-xs font-extrabold flex items-center justify-center">#${m.match_number}</span>
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase bg-club-100 text-club-900">${m.match_type} • CRT ${m.court_number}</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                ${app.isHost ? `<button onclick="openEditScoreModal('${m.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-[10px] font-bold cursor-pointer">Edit</button>` : ''}
+                ${isDone ? `<span class="px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 text-[10px] font-bold">FINAL</span>` :
+                  (isLive ? `<span class="px-2 py-0.5 rounded-lg bg-amber-100 text-amber-800 text-[10px] font-bold">LIVE</span>` :
+                  `<span class="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-500 text-[10px] font-bold">NEXT</span>`)}
+              </div>
+            </div>
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-bold text-sm truncate">${esc(tA)}</span>
+                ${app.isHost && !isDone ? `
+                  <div class="flex items-center bg-slate-100 rounded-xl p-1 border border-slate-200">
+                    <button onclick="adjustScore('${m.id}','A',-1)" class="w-8 h-8 rounded-lg bg-white font-extrabold cursor-pointer">-</button>
+                    <span class="w-8 text-center font-mono font-extrabold">${m.score_team_a}</span>
+                    <button onclick="adjustScore('${m.id}','A',1)" class="w-8 h-8 rounded-lg bg-club-900 text-champagne-300 font-extrabold cursor-pointer">+</button>
+                  </div>` : `<span class="w-10 h-9 rounded-xl bg-slate-100 flex items-center justify-center font-mono font-extrabold">${m.score_team_a}</span>`}
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-bold text-sm truncate">${esc(tB)}</span>
+                ${app.isHost && !isDone ? `
+                  <div class="flex items-center bg-slate-100 rounded-xl p-1 border border-slate-200">
+                    <button onclick="adjustScore('${m.id}','B',-1)" class="w-8 h-8 rounded-lg bg-white font-extrabold cursor-pointer">-</button>
+                    <span class="w-8 text-center font-mono font-extrabold">${m.score_team_b}</span>
+                    <button onclick="adjustScore('${m.id}','B',1)" class="w-8 h-8 rounded-lg bg-club-900 text-champagne-300 font-extrabold cursor-pointer">+</button>
+                  </div>` : `<span class="w-10 h-9 rounded-xl bg-slate-100 flex items-center justify-center font-mono font-extrabold">${m.score_team_b}</span>`}
+              </div>
+            </div>
+            <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+              <span>Rest: <strong class="text-slate-700">${esc(rest || '-')}</strong></span>
+              ${app.isHost && isLive ? `<button onclick="finishMatch('${m.id}')" class="px-3 py-1 rounded-xl bg-emerald-600 text-white font-bold cursor-pointer">Lock Final</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function getSortedStandings() {
+      return [...app.players].sort((a, b) =>
+        (b.points_earned || 0) - (a.points_earned || 0) ||
+        (b.matches_won || 0) - (a.matches_won || 0) ||
+        (b.point_diff || 0) - (a.point_diff || 0)
+      );
+    }
+
+    function renderStandings() {
+      const tbody = document.getElementById('standings-body');
+      const sorted = getSortedStandings();
+      tbody.innerHTML = sorted.map((p, i) => {
+        const wr = p.played_count > 0 ? Math.round((p.matches_won / p.played_count) * 100) : 0;
+        return `
+          <tr class="${i === 0 ? 'bg-champagne-50' : ''}">
+            <td class="py-3 pl-4 pr-2 font-mono font-extrabold text-champagne-500">#${i + 1}</td>
+            <td class="py-3 px-2 font-bold text-club-950">${esc(p.player_name)}</td>
+            <td class="py-3 px-2 text-center font-mono">${p.played_count}</td>
+            <td class="py-3 px-2 text-center font-bold text-emerald-700">${p.matches_won}</td>
+            <td class="py-3 px-2 text-center font-mono">${p.point_diff > 0 ? '+' : ''}${p.point_diff}</td>
+            <td class="py-3 px-2 text-right font-mono font-extrabold text-club-950">${p.points_earned || 0}</td>
+            <td class="py-3 pl-2 pr-4 text-right font-mono font-bold text-emerald-800">${wr}%</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // =========================================================
+    // 8. TABS, SHARE & STORY CARD 9:16
+    // =========================================================
+    function switchTab(name) {
+      app.activeTab = name;
+      ['schedule', 'players', 'standings'].forEach(t => {
+        document.getElementById(`panel-${t}`).classList.toggle('hidden', t !== name);
+        const dt = document.getElementById(`tab-${t}`);
+        const mb = document.getElementById(`mob-${t}`);
+        if (t === name) {
+          dt.className = 'px-4 py-2 rounded-xl bg-club-950 text-champagne-300 text-sm font-bold flex items-center gap-1.5 cursor-pointer';
+          mb.className = 'flex-1 py-1.5 flex flex-col items-center gap-0.5 text-club-950 font-bold';
+        } else {
+          dt.className = 'px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100 text-sm font-bold flex items-center gap-1.5 cursor-pointer';
+          mb.className = 'flex-1 py-1.5 flex flex-col items-center gap-0.5 text-slate-400 font-semibold';
+        }
+      });
+    }
+
+    function copyRoomCode() {
+      navigator.clipboard.writeText(app.session.room_code);
+      showToast(`Kode ${app.session.room_code} disalin!`);
+    }
+
+    function copyWhatsApp() {
+      const sorted = getSortedStandings();
+      const lines = [
+        `🎾 *${app.session.title.toUpperCase()}*`,
+        `🔑 Room: *${app.session.room_code}* | 🔗 https://kort.my.id/?code=${app.session.room_code}`,
+        `━━━━━━━━━━━━━━━━━━`,
+        `*KLASEMEN*`,
+        ...sorted.map((p, i) => `#${i + 1} *${p.player_name}* — ${p.points_earned || 0} pts (${p.matches_won}W / ${p.played_count}M)`),
+      ];
+      navigator.clipboard.writeText(lines.join('\n'));
+      showToast('Rekap disalin untuk WhatsApp!');
+    }
+
+    function openStoryModal() {
+      document.getElementById('story-modal').classList.remove('hidden');
+      document.getElementById('story-modal').classList.add('flex');
+      renderStoryCanvas();
+    }
+    function closeStoryModal() {
+      document.getElementById('story-modal').classList.add('hidden');
+      document.getElementById('story-modal').classList.remove('flex');
+    }
+    function toggleStoryTheme() {
+      app.storyThemeIdx = (app.storyThemeIdx + 1) % STORY_THEMES.length;
+      renderStoryCanvas();
+    }
+    function handleStoryPhotoUpload(e) {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        const img = new Image();
+        img.onload = () => { app.storyPhoto = img; renderStoryCanvas(); };
+        img.src = ev.target.result;
+      };
+      r.readAsDataURL(f);
+    }
+
+    function renderStoryCanvas() {
+      const canvas = document.getElementById('story-canvas');
+      const ctx = canvas.getContext('2d');
+      const W = 1080, H = 1920;
+      const th = STORY_THEMES[app.storyThemeIdx];
+
+      if (app.storyPhoto) {
+        const ratio = Math.max(W / app.storyPhoto.width, H / app.storyPhoto.height);
+        const dw = app.storyPhoto.width * ratio, dh = app.storyPhoto.height * ratio;
+        ctx.drawImage(app.storyPhoto, (W - dw) / 2, (H - dh) / 2, dw, dh);
+        ctx.fillStyle = 'rgba(7, 28, 21, 0.72)';
+        ctx.fillRect(0, 0, W, H);
+      } else {
+        const g = ctx.createLinearGradient(0, 0, 0, H);
+        g.addColorStop(0, th.bg1); g.addColorStop(1, th.bg2);
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      }
+
+      ctx.fillStyle = th.accent;
+      ctx.font = '800 34px "Plus Jakarta Sans", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('KORT.MY.ID  •  MATCHDAY RECAP', W / 2, 160);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 68px "Cormorant Garamond", serif';
+      ctx.fillText((app.session?.title || 'KORT SESSION').toUpperCase(), W / 2, 260);
+
+      const sorted = getSortedStandings().slice(0, 8);
+      let y = 420;
+      sorted.forEach((p, i) => {
+        ctx.fillStyle = i === 0 ? th.accent : 'rgba(255,255,255,0.95)';
+        ctx.beginPath();
+        ctx.roundRect(90, y, W - 180, 118, 28);
+        ctx.fill();
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#071c15';
+        ctx.font = '800 44px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText(`#${i + 1}  ${p.player_name.slice(0, 14)}`, 140, y + 74);
+
+        ctx.textAlign = 'right';
+        ctx.font = '800 44px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText(`${p.points_earned || 0} PTS`, W - 140, y + 74);
+        y += 144;
+      });
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(255,255,255,0.6)';
+      ctx.font = '600 28px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(`ROOM ${app.session?.room_code || ''}  •  BUILT ON KORT.MY.ID`, W / 2, 1790);
+    }
+
+    function downloadStoryImage() {
+      const a = document.createElement('a');
+      a.download = `KORT-${app.session?.room_code || 'STORY'}.png`;
+      a.href = document.getElementById('story-canvas').toDataURL('image/png');
+      a.click();
+      showToast('Story PNG disimpan!');
+    }
+
+    async function shareStoryImage() {
+      document.getElementById('story-canvas').toBlob(async blob => {
+        const file = new File([blob], `KORT-${app.session?.room_code}.png`, { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: app.session?.title });
+        } else {
+          downloadStoryImage();
+        }
+      }, 'image/png');
+    }
+
+    // Auto-join from URL ?code=XXXXXX
+    window.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      switchTab('schedule');
+      const code = new URLSearchParams(window.location.search).get('code');
+      if (code) joinByCode(code);
+    });
+  </script>
+</body>
+</html>

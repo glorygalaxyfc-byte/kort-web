@@ -507,7 +507,27 @@
           <div class="flex items-center gap-2 font-bold text-club-950"><i data-lucide="flame" class="w-4 h-4 text-champagne-500"></i><span>Court Warm-Up (${warmup} min)</span></div>
           <span class="font-mono font-bold text-club-900">${startTime} – ${formatClock(startTime, cursor)}</span>
         </div>` : '';
-
+      let sparingH2H = '';
+      if (app.session.engine_type === 'sparing' && window.SparingEngine) {
+        const h = SparingEngine.getHeadToHeadSummary();
+        sparingH2H = `
+          <div class="p-4 rounded-3xl bg-club-950 text-white border border-champagne-500/40 flex items-center justify-between gap-3">
+            <div class="flex-1 text-left">
+              <div class="text-[10px] font-bold uppercase tracking-widest text-champagne-400">Tim A</div>
+              <div class="font-serif text-lg sm:text-xl font-bold truncate">${esc(h.teamA)}</div>
+              <div class="text-xs text-white/60">${h.ptsA} Total Pts</div>
+            </div>
+            <div class="text-center px-3 py-1.5 rounded-2xl bg-white/10 shrink-0">
+              <div class="font-mono text-2xl sm:text-3xl font-extrabold text-champagne-300 leading-none">${h.winA} : ${h.winB}</div>
+              <div class="text-[9px] font-bold uppercase tracking-widest text-emerald-300 mt-1">Match Wins</div>
+            </div>
+            <div class="flex-1 text-right">
+              <div class="text-[10px] font-bold uppercase tracking-widest text-amber-400">Tim B</div>
+              <div class="font-serif text-lg sm:text-xl font-bold truncate">${esc(h.teamB)}</div>
+              <div class="text-xs text-white/60">${h.ptsB} Total Pts</div>
+            </div>
+          </div>`;
+      }
       const blocks = app.matches.map((m, idx) => {
         if (m.status === 'finished') doneCount++;
         const isDbl = m.match_type === 'DOUBLES';
@@ -563,8 +583,8 @@
       });
 
       container.innerHTML = app.matches.length
-        ? warmupCard + blocks.join('')
-        : `<div class="bg-white rounded-3xl p-8 text-center border border-stone-200 text-sm text-slate-500">Belum ada jadwal. Tambah pemain di tab <strong>Players</strong> lalu klik <strong>+ Generate Next</strong>.</div>`;
+        ? sparingH2H + warmupCard + blocks.join('')
+        : sparingH2H + `<div class="bg-white rounded-3xl p-8 text-center border border-stone-200 text-sm text-slate-500">Belum ada jadwal. Tambah pemain di tab <strong>Players</strong> lalu klik <strong>+ Generate Next</strong>.</div>`;
       document.getElementById('progress-summary-text').textContent = `${doneCount}/${app.matches.length} Final`;
       document.getElementById('mobile-progress-text').textContent = `${doneCount}/${app.matches.length} Final`;
       if (window.lucide) lucide.createIcons();

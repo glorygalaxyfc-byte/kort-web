@@ -21,24 +21,59 @@ function handleCreateEngineChange() {
   if (eng === 'hybrid') document.getElementById('create-sport').value = 'tennis';
 }
 
+function getMyLeagueCodes() {
+  try { return JSON.parse(localStorage.getItem('kort_my_leagues') || '[]'); }
+  catch { return []; }
+}
+
+function saveMyLeagueCode(code) {
+  if (!code) return;
+  const clean = code.trim().toUpperCase();
+  const list = getMyLeagueCodes();
+  if (!list.includes(clean)) {
+    list.push(clean);
+    localStorage.setItem('kort_my_leagues', JSON.stringify(list));
+  }
+}
+
 async function loadLeagues() {
-  const { data } = await sb.from('leagues').select('*').order('created_at', { ascending: false });
-  app.leagues = data || [];
+  const myCodes = getMyLeagueCodes();
+  let leagues = [];
+
+  if (myCodes.length > 0) {
+    const { data } = await sb
+      .from('leagues')
+      .select('*')
+      .in('access_code', myCodes)
+      .order('created_at', { ascending: false });
+    leagues = data || [];
+  }
+
+  app.leagues = leagues;
+
   const sel = document.getElementById('create-league-select');
   if (sel) {
     sel.innerHTML =
       `<option value="">— Sesi Lepas (Bukan Liga) —</option>` +
       app.leagues.map(l => `<option value="${l.id}">${esc(l.name)} (${l.sport_type.toUpperCase()})</option>`).join('');
   }
+
   const list = document.getElementById('league-list-container');
   if (!list) return;
   if (!app.leagues.length) {
-    list.innerHTML = `<div class="text-xs text-slate-400 py-3 text-center">Belum ada liga. Buat satu di atas!</div>`;
+    list.innerHTML = `<div class="text-xs text-slate-400 py-3 text-center">Belum ada liga di perangkat ini. Buat baru atau masukkan Kode Liga komunitasmu!</div>`;
     return;
   }
+
   list.innerHTML = app.leagues.map(l => `
-    <button onclick="viewLeagueStandings('${l.id}','${esc(l.name)}')" class="w-full p-3 rounded-xl border border-slate-200 hover:border-club-900 bg-slate-50 flex items-center justify-between text-left cursor-pointer">
-      <div><div class="text-xs font-extrabold text-club-950">${esc(l.name)}</div><div class="text-[10px] text-slate-500 uppercase">${l.sport_type}</div></div>
+    <button onclick="viewLeagueStandings('${l.id}','${esc(l.name)}')"
+            class="w-full p-3 rounded-xl border border-slate-200 hover:border-club-900 bg-slate-50 flex items-center justify-between text-left cursor-pointer">
+      <div>
+        <div class="text-xs font-extrabold text-club-950">${esc(l.name)}</div>
+        <div class="text-[10px] text-slate-500 uppercase">
+          ${l.sport_type} • Kode: <span class="font-mono font-bold text-club-900">${esc(l.access_code || '-')}</span>
+        </div>
+      </div>
       <span class="text-xs font-bold text-emerald-700">Klasemen →</span>
     </button>`).join('');
 }
@@ -47,10 +82,34 @@ async function createLeague() {
   const name = document.getElementById('new-league-name').value.trim();
   const sport = document.getElementById('new-league-sport').value;
   if (!name) return showToast('Isi nama liga dulu bre!');
-  const { error } = await sb.from('leagues').insert([{ name, sport_type: sport }]);
+
+  const accessCode = genCode();
+  const { error } = await sb.from('leagues').insert([{
+    name, sport_type: sport, access_code: accessCode
+  }]);
   if (error) return showToast('Error: ' + error.message);
+
+  saveMyLeagueCode(accessCode);
   document.getElementById('new-league-name').value = '';
-  showToast('Open League dibuat!');
+  showToast(`Liga dibuat! Bagikan kode: ${accessCode}`);
+  loadLeagues();
+}
+
+async function joinLeagueByCode() {
+  const input = document.getElementById('join-league-code');
+  const code = (input?.value || '').trim().toUpperCase();
+  if (code.length < 4) return showToast('Masukkan kode liga yang valid!');
+
+  const { data, error } = await sb
+    .from('leagues')
+    .select('*')
+    .eq('access_code', code)
+    .maybeSingle();
+  if (error || !data) return showToast('Liga dengan kode tersebut tidak ditemukan!');
+
+  saveMyLeagueCode(code);
+  if (input) input.value = '';
+  showToast(`Berhasil gabung liga: ${data.name}`);
   loadLeagues();
 }
 

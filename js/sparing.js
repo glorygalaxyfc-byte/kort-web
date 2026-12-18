@@ -172,7 +172,8 @@ window.SparingEngine = {
       session_id: app.session.id,
       match_number: nextNum,
       match_type: isSingle ? 'SINGLES' : 'DOUBLES',
-      court_number: 1,
+      const totalCourts = Math.max(1, app.session.court_count || 1);
+      const courtNum = (app.matches.length % totalCourts) + 1;
       team_a_name: pickedA,
       team_b_name: pickedB,
       rest_players: resting,

@@ -73,15 +73,82 @@ window.SparingEngine = {
   },
 
   // Pilih pemain dengan jumlah main paling sedikit agar adil
-  pickFairPlayers(teamList, needCount) {
-    const playedCount = new Map(teamList.map(p => [p.player_name, 0]));
+  // Helper: acak array (Fisher-Yates)
+  shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  },
+
+  // Hitung seberapa sering pasangan (p1, p2) pernah main bareng / lawan
+  pairKey(a, b) {
+    return [a, b].sort().join('||');
+  },
+
+  getMatchHistoryCounts() {
+    const played = new Map();
+    const partnerCount = new Map();
+    const vsCount = new Map();
+
     app.matches.forEach(m => {
-      [...(m.team_a_name || []), ...(m.team_b_name || [])].forEach(n => {
-        if (playedCount.has(n)) playedCount.set(n, playedCount.get(n) + 1);
-      });
+      const tA = m.team_a_name || [];
+      const tB = m.team_b_name || [];
+
+      [...tA, ...tB].forEach(n => played.set(n, (played.get(n) || 0) + 1));
+
+      if (tA.length === 2) {
+        const k = this.pairKey(tA[0], tA[1]);
+        partnerCount.set(k, (partnerCount.get(k) || 0) + 1);
+      }
+      if (tB.length === 2) {
+        const k = this.pairKey(tB[0], tB[1]);
+        partnerCount.set(k, (partnerCount.get(k) || 0) + 1);
+      }
+
+      tA.forEach(a => tB.forEach(b => {
+        const k = this.pairKey(a, b);
+        vsCount.set(k, (vsCount.get(k) || 0) + 1);
+      }));
     });
-    const sorted = [...teamList].sort((a, b) => (playedCount.get(a.player_name) || 0) - (playedCount.get(b.player_name) || 0));
-    return sorted.slice(0, needCount).map(p => p.player_name);
+
+    return { played, partnerCount, vsCount };
+  },
+
+  // Pilih kombinasi tim yang paling adil & paling jarang berulang
+  pickBestMatchup(teamAPlayers, teamBPlayers, need) {
+    const { played, partnerCount, vsCount } = this.getMatchHistoryCounts();
+
+    const sortFairShuffled = (list) =>
+      this.shuffle(list).sort((a, b) => (played.get(a.player_name) || 0) - (played.get(b.player_name) || 0));
+
+    let best = null;
+    let bestScore = Infinity;
+
+    // Coba 40 kombinasi acak lalu ambil yang skor bentroknya paling rendah
+    for (let attempt = 0; attempt < 40; attempt++) {
+      const candA = sortFairShuffled(teamAPlayers).slice(0, need).map(p => p.player_name);
+      const candB = sortFairShuffled(teamBPlayers).slice(0, need).map(p => p.player_name);
+
+      let score = 0;
+      if (need === 2) {
+        score += (partnerCount.get(this.pairKey(candA[0], candA[1])) || 0) * 10;
+        score += (partnerCount.get(this.pairKey(candB[0], candB[1])) || 0) * 10;
+      }
+      candA.forEach(a => candB.forEach(b => {
+        score += (vsCount.get(this.pairKey(a, b)) || 0) * 3;
+      }));
+
+      if (score < bestScore) {
+        bestScore = score;
+        best = { pickedA: candA, pickedB: candB };
+        if (score === 0) break; // Kombinasi 100% fresh ketemu!
+      }
+    }
+
+    return best;
   },
 
   async addNextMatch() {
@@ -95,8 +162,7 @@ window.SparingEngine = {
       return showToast(`Minimal ${need} pemain per tim untuk format ${isSingle ? 'Single' : 'Double'}!`);
     }
 
-    const pickedA = this.pickFairPlayers(teamAPlayers, need);
-    const pickedB = this.pickFairPlayers(teamBPlayers, need);
+    const { pickedA, pickedB } = this.pickBestMatchup(teamAPlayers, teamBPlayers, need);
     const resting = [...teamAPlayers, ...teamBPlayers]
       .map(p => p.player_name)
       .filter(n => !pickedA.includes(n) && !pickedB.includes(n));
@@ -116,7 +182,7 @@ window.SparingEngine = {
     }]);
 
     if (error) return showToast('Error: ' + error.message);
-    showToast(`Match #${nextNum} dibuat: ${pickedA.join(' & ')} vs ${pickedB.join(' & ')}`);
+    showToast(`Match #${nextNum}: ${pickedA.join(' & ')} vs ${pickedB.join(' & ')}`);
   },
 
   async adjustScore(matchId, team, delta) {

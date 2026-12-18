@@ -342,7 +342,7 @@ function drawFooterStats(ctx, W, acc) {
   ctx.textAlign = 'center';
   ctx.fillStyle = 'rgba(255,255,255,0.5)';
   ctx.font = '600 22px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText(`ROOM ${app.session?.room_code || ''}  •  KORT.MY.ID  •  @anggahenfer`, W / 2, 1805);
+  ctx.fillText(`ROOM ${app.session?.room_code || ''}  •  KORT.MY.ID  •  @maindikort`, W / 2, 1805);
 }
 
 function drawSparingDuelStory(ctx, W, H, acc) {

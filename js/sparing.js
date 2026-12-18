@@ -52,12 +52,30 @@ async function createSparingSession() {
 }
 
 window.SparingEngine = {
+  // Ambil nama tim langsung dari Supabase (fallback ke default)
   getTeamLabels() {
-    const code = app.session?.room_code || '';
     return {
-      A: localStorage.getItem(`kort_team_a_${code}`) || 'Tim A',
-      B: localStorage.getItem(`kort_team_b_${code}`) || 'Tim B'
+      A: app.session?.team_a_label || 'Tim A',
+      B: app.session?.team_b_label || 'Tim B'
     };
+  },
+
+  // Simpan perubahan nama tim ke Supabase biar semua HP langsung ikut berubah
+  async setTeamLabel(teamKey, newName) {
+    if (!app.isHost || !app.session) return;
+    const clean = (newName || '').trim() || (teamKey === 'A' ? 'Tim A' : 'Tim B');
+    const field = teamKey === 'A' ? 'team_a_label' : 'team_b_label';
+
+    const { error } = await sb
+      .from('sessions')
+      .update({ [field]: clean })
+      .eq('id', app.session.id);
+
+    if (error) return showToast('Error: ' + error.message);
+
+    app.session[field] = clean;
+    renderAll();
+    showToast(`Nama tim diperbarui: ${clean}`);
   },
 
   async addPlayerToTeam(team) {

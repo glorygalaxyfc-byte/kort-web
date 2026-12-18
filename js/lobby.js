@@ -3,12 +3,13 @@
 // =========================================================
 
 function showLobbyPanel(name) {
-  ['lobby-cards', 'lobby-create-panel', 'lobby-join-panel', 'lobby-league-panel'].forEach(id => {
+  ['lobby-cards', 'lobby-create-panel', 'lobby-join-panel', 'lobby-sparing-panel', 'lobby-league-panel'].forEach(id => {
     document.getElementById(id)?.classList.add('hidden');
   });
   if (name === 'cards') document.getElementById('lobby-cards')?.classList.remove('hidden');
   if (name === 'create') { document.getElementById('lobby-create-panel')?.classList.remove('hidden'); loadLeagues(); }
   if (name === 'join') document.getElementById('lobby-join-panel')?.classList.remove('hidden');
+  if (name === 'sparing') document.getElementById('lobby-sparing-panel')?.classList.remove('hidden');
   if (name === 'league') { document.getElementById('lobby-league-panel')?.classList.remove('hidden'); loadLeagues(); }
   if (window.lucide) lucide.createIcons();
 }

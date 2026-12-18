@@ -132,7 +132,7 @@
       <div class="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-300 bg-white/5 px-3 py-1.5 rounded-full border border-white/10"><span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>Supabase Connected</span></div>
     </div>
 
-    <div class="max-w-3xl w-full mx-auto my-auto py-8 space-y-6">
+    <div class="max-w-5xl w-full mx-auto my-auto py-8 space-y-6">
       <div class="text-center space-y-2">
         <span class="text-[11px] font-bold uppercase tracking-[0.25em] text-champagne-400">Community Racket Ecosystem</span>
         <h1 class="font-serif text-4xl sm:text-5xl font-bold tracking-tight text-white">One Court. Every Match.</h1>
@@ -147,6 +147,10 @@
         <button onclick="showLobbyPanel('join')" class="text-left p-6 rounded-3xl bg-club-900/90 text-white border border-champagne-500/35 shadow-xl hover:-translate-y-0.5 transition cursor-pointer flex flex-col justify-between min-h-[180px]">
           <div class="w-11 h-11 rounded-2xl bg-champagne-500 text-club-950 flex items-center justify-center"><i data-lucide="users" class="w-5 h-5"></i></div>
           <div class="pt-5"><span class="text-[10px] font-extrabold uppercase tracking-[0.18em] text-champagne-300">For Players</span><h2 class="font-serif text-2xl font-bold">Gabung Room</h2><p class="text-[11px] text-white/60 mt-1">Masuk kode room atau Host Token.</p></div>
+        </button>
+        <button onclick="showLobbyPanel('sparing')" class="text-left p-5 sm:p-6 rounded-3xl bg-club-900/90 text-white border border-amber-400/35 shadow-xl hover:-translate-y-0.5 transition cursor-pointer flex flex-col justify-between min-h-[165px] sm:min-h-[180px]">
+          <div class="w-11 h-11 rounded-2xl bg-amber-400 text-club-950 flex items-center justify-center"><i data-lucide="swords" class="w-5 h-5"></i></div>
+          <div class="pt-4"><span class="text-[10px] font-extrabold uppercase tracking-[0.18em] text-amber-300">Head to Head</span><h2 class="font-serif text-xl sm:text-2xl font-bold">Sparing</h2><p class="text-[11px] text-white/60 mt-1">Duel Tim A vs Tim B komunitas.</p></div>
         </button>
         <button onclick="showLobbyPanel('league')" class="text-left p-6 rounded-3xl bg-club-900/90 text-white border border-emerald-400/35 shadow-xl hover:-translate-y-0.5 transition cursor-pointer flex flex-col justify-between min-h-[180px]">
           <div class="w-11 h-11 rounded-2xl bg-emerald-400 text-club-950 flex items-center justify-center"><i data-lucide="trophy" class="w-5 h-5"></i></div>
@@ -191,6 +195,30 @@
         <div class="pt-3 border-t border-slate-100 space-y-2"><label class="block text-[10px] font-bold uppercase text-champagne-500">Reclaim Host (Host Token)</label><div class="flex gap-2"><input type="text" id="reclaim-host-token" maxlength="6" placeholder="HOST69" class="flex-1 px-4 py-3 rounded-xl border border-champagne-300 bg-champagne-50 font-mono font-extrabold uppercase tracking-widest" /><button onclick="reclaimHostByToken()" class="px-5 py-3 rounded-xl bg-champagne-500 text-club-950 text-xs font-extrabold cursor-pointer">Host</button></div></div>
       </div>
 
+      <!-- SPARING PANEL -->
+      <div id="lobby-sparing-panel" class="hidden max-w-lg mx-auto bg-white text-club-950 rounded-3xl p-6 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between">
+          <button onclick="showLobbyPanel('cards')" class="text-xs font-bold text-slate-500 flex items-center gap-1 cursor-pointer"><i data-lucide="arrow-left" class="w-4 h-4"></i> Kembali</button>
+          <span class="text-[10px] font-extrabold uppercase tracking-[0.2em] text-amber-600">Head to Head</span>
+        </div>
+        <div class="space-y-3">
+          <div><label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Judul Sparing</label><input type="text" id="sparing-title" placeholder="Contoh: Sparing Bogor vs Depok" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold" /></div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div><label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Olahraga</label><select id="sparing-sport" class="w-full px-3 py-3 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold"><option value="tennis">Tennis</option><option value="badminton">Badminton</option><option value="pickleball">Pickleball</option><option value="pingpong">Pingpong</option></select></div>
+            <div><label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Kategori</label><select id="sparing-category" class="w-full px-3 py-3 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold"><option value="double">Double (2v2)</option><option value="single">Single (1v1)</option></select></div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div><label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Tim A (Host)</label><input type="text" id="sparing-team-a" placeholder="Nama Tim A" class="w-full px-3 py-3 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold" /></div>
+            <div><label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Tim B (Lawan)</label><input type="text" id="sparing-team-b" placeholder="Nama Tim B" class="w-full px-3 py-3 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold" /></div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div><label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Mulai</label><input type="time" id="sparing-start-time" value="19:00" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold" /></div>
+            <div><label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Lapangan</label><input type="number" id="sparing-courts" value="1" min="1" max="6" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold" /></div>
+          </div>
+        </div>
+        <button onclick="createSparingSession()" class="w-full py-3.5 rounded-xl bg-club-950 text-champagne-300 text-sm font-extrabold cursor-pointer">Launch Sparing ⚔️</button>
+      </div>
+      
       <!-- LEAGUE PANEL -->
       <div id="lobby-league-panel" class="hidden max-w-2xl mx-auto bg-white text-club-950 rounded-3xl p-6 shadow-2xl space-y-5">
         <div class="flex items-center justify-between"><button onclick="showLobbyPanel('cards')" class="text-xs font-bold text-slate-500 flex items-center gap-1 cursor-pointer"><i data-lucide="arrow-left" class="w-4 h-4"></i> Kembali</button><span class="text-[10px] font-extrabold uppercase tracking-[0.2em] text-emerald-600">Open League</span></div>
@@ -328,6 +356,7 @@
   <script src="./js/lobby.js"></script>
   <script src="./js/hybrid.js"></script>
   <script src="./js/mabar.js"></script>
+  <script src="./js/sparing.js"></script>
   <script src="./js/story.js"></script>
   <script>
     // =========================================================
@@ -336,18 +365,21 @@
     function handleAddNextMatch() {
       if (!app.session) return;
       if (app.session.engine_type === 'hybrid') HybridEngine.addNextMatch();
+      else if (app.session.engine_type === 'sparing') SparingEngine.addNextMatch();
       else MabarEngine.generateRound();
     }
 
     function handleAdjustScore(matchId, team, delta) {
       if (!app.session) return;
       if (app.session.engine_type === 'hybrid') HybridEngine.adjustScore(matchId, team, delta);
+      else if (app.session.engine_type === 'sparing') SparingEngine.adjustScore(matchId, team, delta);
       else MabarEngine.adjustScore(matchId, team, delta);
     }
 
     function handleToggleLockFinal(matchId) {
       if (!app.session) return;
       if (app.session.engine_type === 'hybrid') HybridEngine.toggleLockFinal(matchId);
+      else if (app.session.engine_type === 'sparing') SparingEngine.toggleLockFinal(matchId);
       else MabarEngine.toggleLockFinal(matchId);
     }
 

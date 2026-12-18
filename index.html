@@ -387,7 +387,13 @@
       if (!app.isHost || !app.matches.length) return;
       const last = app.matches[app.matches.length - 1];
       if (last.status !== 'pending') return showToast('Hanya bisa hapus match Upcoming');
-      await sb.from('matches').delete().eq('id', last.id);
+
+      const { error } = await sb.from('matches').delete().eq('id', last.id);
+      if (error) return showToast('Error: ' + error.message);
+
+      // Langsung hapus dari layar tanpa perlu refresh
+      app.matches.pop();
+      renderAll();
       showToast('Match terakhir dihapus');
     }
 

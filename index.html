@@ -432,17 +432,22 @@
         const labels = SparingEngine.getTeamLabels();
         const teamA = app.players.map((p, idx) => ({ p, idx })).filter(x => (x.p.team_name || 'A') === 'A');
         const teamB = app.players.map((p, idx) => ({ p, idx })).filter(x => x.p.team_name === 'B');
+        const genders = SparingEngine.getPlayerGenders();
         const renderGroup = (title, teamKey, items, badgeClass) => `
           <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
             <div class="flex items-center justify-between">
               <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-extrabold uppercase ${badgeClass}">${esc(title)}</span>
               ${app.isHost ? `<button onclick="SparingEngine.addPlayerToTeam('${teamKey}')" class="text-[11px] font-bold text-club-900 cursor-pointer">+ Tambah</button>` : ''}
             </div>
-            ${items.map(({ p, idx }, i) => `
+            ${items.map(({ p, idx }, i) => {
+              const g = genders[p.player_name] === 'F' ? 'F' : 'M';
+              return `
               <div class="flex items-center gap-2">
                 <span class="w-6 h-6 rounded-lg bg-club-900 text-champagne-300 font-mono text-[11px] font-extrabold flex items-center justify-center shrink-0">${i + 1}</span>
                 <input type="text" value="${esc(p.player_name)}" ${app.isHost ? '' : 'disabled'} onchange="renamePlayer(${idx}, '${p.id}', this.value)" class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-900" />
-              </div>`).join('')}
+                ${app.isHost ? `<button onclick="SparingEngine.togglePlayerGender('${esc(p.player_name)}')" class="w-9 h-9 rounded-xl text-xs font-extrabold shrink-0 cursor-pointer ${g === 'F' ? 'bg-pink-100 text-pink-700 border border-pink-200' : 'bg-sky-100 text-sky-700 border border-sky-200'}">${g}</button>` : ''}
+              </div>`;
+            }).join('')}
           </div>`;
         el.innerHTML = renderGroup(labels.A, 'A', teamA, 'bg-club-950 text-champagne-300')
                      + renderGroup(labels.B, 'B', teamB, 'bg-amber-400 text-club-950');

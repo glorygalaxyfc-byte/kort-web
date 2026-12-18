@@ -252,5 +252,24 @@ window.SparingEngine = {
     const nextStatus = m.status === 'finished' ? 'ongoing' : 'finished';
     await sb.from('matches').update({ status: nextStatus }).eq('id', matchId);
     showToast(nextStatus === 'finished' ? 'Match dikunci (Final)!' : 'Match dibuka kembali');
+  },
+
+  getHeadToHeadSummary() {
+    let winA = 0, winB = 0, draw = 0;
+    let ptsA = 0, ptsB = 0;
+
+    app.matches.forEach(m => {
+      if (m.status !== 'finished') return;
+      const sA = m.score_team_a || 0;
+      const sB = m.score_team_b || 0;
+      ptsA += sA;
+      ptsB += sB;
+      if (sA > sB) winA++;
+      else if (sB > sA) winB++;
+      else draw++;
+    });
+
+    const labels = this.getTeamLabels();
+    return { teamA: labels.A, teamB: labels.B, winA, winB, draw, ptsA, ptsB };
   }
 };

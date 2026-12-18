@@ -229,6 +229,13 @@
           </div>
           <button onclick="createLeague()" class="w-full py-2.5 rounded-xl bg-club-950 text-champagne-300 text-xs font-extrabold cursor-pointer">+ Buat Open League</button>
         </div>
+        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex gap-2">
+          <input type="text" id="join-league-code" maxlength="6" placeholder="Kode Liga (contoh: ABC123)"
+                 class="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white font-mono text-xs font-extrabold uppercase tracking-widest" />
+          <button onclick="joinLeagueByCode()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold cursor-pointer">
+            Gabung Liga
+          </button>
+        </div>
         <div id="league-list-container" class="space-y-2 max-h-52 overflow-y-auto"></div>
         <div id="league-standings-wrapper" class="hidden pt-3 border-t border-slate-100 space-y-2">
           <h3 id="selected-league-title" class="font-serif text-xl font-bold text-club-950">Klasemen</h3>

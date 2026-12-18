@@ -151,29 +151,79 @@ window.SparingEngine = {
     return best;
   },
 
-  async addNextMatch() {
+  // Simpan & ambil gender pemain ('M' = Putra, 'F' = Putri)
+  getPlayerGenders() {
+    const code = app.session?.room_code || '';
+    try {
+      return JSON.parse(localStorage.getItem(`kort_gender_${code}`) || '{}');
+    } catch {
+      return {};
+    }
+  },
+
+  togglePlayerGender(playerName) {
+    if (!app.isHost || !app.session) return;
+    const code = app.session.room_code;
+    const map = this.getPlayerGenders();
+    map[playerName] = map[playerName] === 'F' ? 'M' : 'F';
+    localStorage.setItem(`kort_gender_${code}`, JSON.stringify(map));
+    renderPlayerInputs();
+  },
+
+  async addNextMatch(forceCategory = null) {
     if (!app.isHost || !app.session) return showToast('Hanya Host yang bisa tambah match sparing!');
     const isSingle = app.session.match_category === 'single';
     const need = isSingle ? 1 : 2;
-    const teamAPlayers = app.players.filter(p => (p.team_name || 'A') === 'A');
-    const teamBPlayers = app.players.filter(p => p.team_name === 'B');
+    const genders = this.getPlayerGenders();
 
-    if (teamAPlayers.length < need || teamBPlayers.length < need) {
+    const teamAAll = app.players.filter(p => (p.team_name || 'A') === 'A');
+    const teamBAll = app.players.filter(p => p.team_name === 'B');
+
+    // Pisahkan Putra (M) & Putri (F)
+    const teamAM = teamAAll.filter(p => (genders[p.player_name] || 'M') === 'M');
+    const teamBM = teamBAll.filter(p => (genders[p.player_name] || 'M') === 'M');
+    const teamAF = teamAAll.filter(p => genders[p.player_name] === 'F');
+    const teamBF = teamBAll.filter(p => genders[p.player_name] === 'F');
+
+    // Tentukan match kali ini Putra atau Putri (bergantian sesuai nomor match)
+    const canMale = teamAM.length >= need && teamBM.length >= need;
+    const canFemale = teamAF.length >= need && teamBF.length >= need;
+
+    let poolA = teamAAll, poolB = teamBAll;
+    if (forceCategory === 'F' && canFemale) {
+      poolA = teamAF; poolB = teamBF;
+    } else if (forceCategory === 'M' && canMale) {
+      poolA = teamAM; poolB = teamBM;
+    } else if (canMale && canFemale) {
+      // Bergantian: Match genap Putri, ganjil Putra
+      const isFemaleTurn = (app.matches.length % 2 === 1);
+      poolA = isFemaleTurn ? teamAF : teamAM;
+      poolB = isFemaleTurn ? teamBF : teamBM;
+    } else if (canFemale && !canMale) {
+      poolA = teamAF; poolB = teamBF;
+    } else if (canMale && !canFemale) {
+      poolA = teamAM; poolB = teamBM;
+    }
+
+    if (poolA.length < need || poolB.length < need) {
       return showToast(`Minimal ${need} pemain per tim untuk format ${isSingle ? 'Single' : 'Double'}!`);
     }
 
-    const { pickedA, pickedB } = this.pickBestMatchup(teamAPlayers, teamBPlayers, need);
-    const resting = [...teamAPlayers, ...teamBPlayers]
+    const { pickedA, pickedB } = this.pickBestMatchup(poolA, poolB, need);
+    const resting = [...teamAAll, ...teamBAll]
       .map(p => p.player_name)
       .filter(n => !pickedA.includes(n) && !pickedB.includes(n));
 
+    // Rotasi otomatis sesuai jumlah court (app.session.court_count)
+    const totalCourts = Math.max(1, app.session.court_count || 1);
+    const courtNum = (app.matches.length % totalCourts) + 1;
     const nextNum = app.matches.length + 1;
+
     const { error } = await sb.from('matches').insert([{
       session_id: app.session.id,
       match_number: nextNum,
       match_type: isSingle ? 'SINGLES' : 'DOUBLES',
-      const totalCourts = Math.max(1, app.session.court_count || 1);
-      const courtNum = (app.matches.length % totalCourts) + 1;
+      court_number: courtNum,
       team_a_name: pickedA,
       team_b_name: pickedB,
       rest_players: resting,
@@ -183,7 +233,7 @@ window.SparingEngine = {
     }]);
 
     if (error) return showToast('Error: ' + error.message);
-    showToast(`Match #${nextNum}: ${pickedA.join(' & ')} vs ${pickedB.join(' & ')}`);
+    showToast(`Match #${nextNum} (Court ${courtNum}): ${pickedA.join(' & ')} vs ${pickedB.join(' & ')}`);
   },
 
   async adjustScore(matchId, team, delta) {

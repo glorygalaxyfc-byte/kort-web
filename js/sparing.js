@@ -24,7 +24,9 @@ async function createSparingSession() {
     host_token: hostToken,
     start_time: startTime,
     warmup_min: 5,
-    buffer_min: 2
+    buffer_min: 2,
+    team_a_label: teamALabel,
+    team_b_label: teamBLabel
   }]).select().single();
 
   if (error) return showToast('Error: ' + error.message);

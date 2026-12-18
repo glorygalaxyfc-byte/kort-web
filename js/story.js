@@ -175,6 +175,9 @@ function getStoryCopy() {
       sportLabel: sport
     };
   }
+  if (app.session?.engine_type === 'sparing' && window.SparingEngine && tpl === 'standings') {
+    drawSparingDuelStory(ctx, W, H, acc);
+  } else if (tpl === 'mvp') {
   return {
     topWord: `MABAR ${sport}`,
     subTag: `${cat} MATCH. REAL STATS.`,
@@ -338,6 +341,61 @@ function drawFooterStats(ctx, W, acc) {
   ctx.fillText(`ROOM ${app.session?.room_code || ''}  •  KORT.MY.ID  •  @anggahenfer`, W / 2, 1805);
 }
 
+function drawSparingDuelStory(ctx, W, H, acc) {
+  const h = SparingEngine.getHeadToHeadSummary();
+  const copy = getStoryCopy();
+
+  drawStoryHeader(ctx, W, acc, 'SPARING', 'DUEL VS', copy.subTag);
+
+  // Subtle gold radial glow di tengah
+  const grad = ctx.createRadialGradient(W / 2, 950, 60, W / 2, 950, 480);
+  grad.addColorStop(0, 'rgba(250, 204, 21, 0.22)');
+  grad.addColorStop(1, 'rgba(6, 36, 24, 0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 420, W, 1080);
+
+  // Card utama Duel VS
+  drawRoundedRect(ctx, 72, 500, W - 144, 920, 44);
+  ctx.fillStyle = 'rgba(255,255,255,0.96)';
+  ctx.fill();
+
+  // Tim A
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#0f766e';
+  ctx.font = '800 28px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('TIM A', W / 2, 610);
+
+  ctx.fillStyle = '#062418';
+  ctx.font = 'italic 900 72px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText(h.teamA.toUpperCase().slice(0, 14), W / 2, 695);
+
+  // Score Box (Match Wins)
+  drawSlantedRect(ctx, W / 2 - 260, 765, 520, 210, 20, 28);
+  ctx.fillStyle = acc.pillBg;
+  ctx.fill();
+
+  ctx.fillStyle = acc.primary;
+  ctx.font = 'italic 900 120px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText(`${h.winA}  -  ${h.winB}`, W / 2, 905);
+
+  ctx.fillStyle = 'rgba(255,255,255,0.75)';
+  ctx.font = '700 24px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText(`TOTAL PTS  •  ${h.ptsA} vs ${h.ptsB}`, W / 2, 955);
+
+  // Tim B
+  ctx.fillStyle = '#d97706';
+  ctx.font = '800 28px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('TIM B', W / 2, 1110);
+
+  ctx.fillStyle = '#062418';
+  ctx.font = 'italic 900 72px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText(h.teamB.toUpperCase().slice(0, 14), W / 2, 1195);
+
+  // Subtitle status
+  ctx.fillStyle = '#64748b';
+  ctx.font = '700 28px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText(h.draw > 0 ? `${h.draw} Match Draw` : 'HEAD-TO-HEAD FINAL', W / 2, 1320);
+}
 function renderStoryCanvas() {
   const canvas = document.getElementById('story-canvas');
   if (!canvas) return;
@@ -351,7 +409,9 @@ function renderStoryCanvas() {
   ctx.clearRect(0, 0, W, H);
   drawStoryBackground(ctx, W, H, acc);
 
-  if (tpl === 'mvp') {
+  if (app.session?.engine_type === 'sparing' && window.SparingEngine && tpl === 'standings') {
+    drawSparingDuelStory(ctx, W, H, acc);
+  } else if (tpl === 'mvp') {
     drawStoryHeader(ctx, W, acc, 'SESSION', 'MVP AWARD', copy.subTag);
     const mvp = sorted[0];
     if (mvp) {

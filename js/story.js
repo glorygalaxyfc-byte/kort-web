@@ -175,9 +175,13 @@ function getStoryCopy() {
       sportLabel: sport
     };
   }
-  if (app.session?.engine_type === 'sparing' && window.SparingEngine && tpl === 'standings') {
-    drawSparingDuelStory(ctx, W, H, acc);
-  } else if (tpl === 'mvp') {
+  if (app.session?.engine_type === 'sparing') {
+    return {
+      topWord: 'SPARING',
+      subTag: 'HEAD TO HEAD. REAL STATS.',
+      sportLabel: sport
+    };
+  }
   return {
     topWord: `MABAR ${sport}`,
     subTag: `${cat} MATCH. REAL STATS.`,
